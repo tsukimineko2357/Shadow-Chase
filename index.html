@@ -46,6 +46,32 @@
       background: rgba(6, 182, 212, 0.16);
       box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.3);
     }
+    #onlineRoleSelector .online-role-card {
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(15, 23, 42, 0.72);
+      box-shadow: none;
+      opacity: 0.55;
+      transition: all 0.16s ease;
+    }
+    #onlineRoleSelector .online-role-card.is-host-selectable {
+      cursor: pointer;
+    }
+    #onlineRoleSelector .online-role-card.is-host-selectable:hover {
+      opacity: 0.85;
+      border-color: rgba(148, 163, 184, 0.55);
+    }
+    #onlineRoleSelector .online-role-card.is-chaser-selected {
+      border: 2px solid #fb7185;
+      background: rgba(244, 63, 94, 0.18);
+      box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.3), 0 0 20px rgba(244, 63, 94, 0.22);
+      opacity: 1;
+    }
+    #onlineRoleSelector .online-role-card.is-runner-selected {
+      border: 2px solid #22d3ee;
+      background: rgba(6, 182, 212, 0.18);
+      box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.3), 0 0 20px rgba(6, 182, 212, 0.22);
+      opacity: 1;
+    }
     .item-btn { transition: all 0.15s ease; }
     .item-btn.active {
       border-color: #fbbf24;
@@ -62,11 +88,28 @@
       #gameScreen main{width:100%;padding-left:12px;padding-right:12px;}
     }
     @media(max-width:767px){
-      #titleScreen{overflow-y:auto;justify-content:flex-start;padding-top:24px;padding-bottom:24px;}
-      #setupScreen,#onlineScreen{justify-content:flex-start;padding-top:64px;padding-bottom:24px;}
-      #gameScreen{min-height:100dvh;}
-      #canvasWrap{height:clamp(260px,75vw,460px);min-height:260px;}
-      #gameScreen main{flex:0 0 auto;min-height:0;}
+      #titleScreen{overflow-y:auto;justify-content:center;align-items:center;min-height:100dvh;padding:24px 16px;}
+      #setupScreen,#onlineScreen,#onlineSetupScreen{min-height:100dvh;justify-content:center;align-items:center;padding:60px 12px calc(28px + env(safe-area-inset-bottom,0px));overflow-y:auto;}
+      #setupScreen>div,#onlineScreen>div,#onlineSetupScreen>div{margin-top:auto;margin-bottom:auto;}
+      html:has(#gameScreen:not(.hidden)),body:has(#gameScreen:not(.hidden)){height:100dvh;min-height:0;overflow:hidden;}
+      #gameScreen{height:100dvh;max-height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden;}
+      #gameScreen.hidden{display:none;}
+      #gameScreen>header{flex:0 0 auto;padding:6px 10px;}
+      #gameScreen>header+div{flex:0 0 auto;padding:4px 10px;}
+      #gameScreen main{flex:1 1 0%;min-height:0;max-height:100%;width:100%;padding:2px 4px;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+      #canvasWrap{height:100%;width:100%;min-height:0;max-height:100%;max-width:none;overflow:hidden;}
+      #boardCanvas{max-width:100%;max-height:100%;}
+      #gameScreen footer{flex:0 0 auto;padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px));}
+      #gameScreen footer>div{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;align-items:center;gap:8px 10px;}
+      #gameScreen footer>div>div:first-child{grid-column:1;grid-row:1;gap:6px;}
+      #gameScreen footer #activeRoleDot{width:32px;height:32px;border-radius:10px;}
+      #gameScreen footer #activeRoleDot img{width:24px;height:24px;}
+      #gameScreen footer #activeRoleName{font-size:13px;}
+      #gameScreen footer>div>div:last-child{grid-column:2;grid-row:1;justify-content:flex-end;gap:6px;}
+      #gameScreen footer #btnStay,#gameScreen footer #btnConfirm{padding:8px 12px;font-size:12px;}
+      #gameScreen footer #btnConfirm{padding-left:16px;padding-right:16px;}
+      #gameScreen footer #itemBar{grid-column:1 / -1;grid-row:2;justify-content:center;gap:6px;padding-bottom:0;overflow-x:auto;}
+      #gameScreen footer #itemBar .item-btn{padding:6px 10px;min-height:38px;gap:6px;}
       input,select,button{max-width:100%;}
     }
     @media(min-width:768px){
@@ -126,23 +169,28 @@
     }
 
     @media(min-width:768px){
-      #setupScreen{height:100dvh;min-height:0;overflow-y:auto;justify-content:center;padding:48px 20px 12px;}
-      #setupScreen>div{max-height:calc(100dvh - 64px);min-height:0;display:flex;flex-direction:column;justify-content:center;overflow-y:auto;}
-      #setupScreen #boardSelector{min-height:0;flex:0 1 auto;}
-      #setupScreen #boardSelector .board-card{min-height:0;}
-      #setupScreen #boardSelector .board-card>div:nth-child(2){height:clamp(125px,23dvh,205px);aspect-ratio:auto;flex:0 0 auto;}
-      #setupScreen #boardSelector .mini-board{width:100%;height:100%;max-height:100%;object-fit:contain;object-position:center;}
-      #setupScreen #roleSelector{flex:0 0 auto;}
-      #setupScreen .role-card{padding:8px 12px;}
-      #setupScreen .role-card img{max-height:40px;width:auto;}
-      #setupScreen .glass{max-width:100%;}
+      #setupScreen,#onlineSetupScreen{height:100dvh;min-height:100dvh;overflow-y:auto;justify-content:center;align-items:center;padding:64px 36px 36px;}
+      #setupScreen>div,#onlineSetupScreen>div{width:100%;max-width:1120px;height:100%;max-height:820px;min-height:0;display:flex;flex-direction:column;justify-content:space-between;gap:clamp(18px,3.2dvh,40px);}
+      #setupScreen>div>div:first-child,#onlineSetupScreen>div>div:first-child{margin-bottom:0;flex:0 0 auto;}
+      #setupScreen #boardSelector,#onlineSetupScreen #onlineBoardSelector{min-height:0;flex:1 1 auto;gap:clamp(16px,2.2vw,30px);margin-bottom:0;align-items:stretch;}
+      #setupScreen #boardSelector .board-card,#onlineSetupScreen #onlineBoardSelector .board-card{min-height:0;padding:clamp(14px,1.7vw,22px);gap:clamp(10px,1.4dvh,16px);justify-content:space-between;}
+      #setupScreen #boardSelector .board-card>div:nth-child(2),#onlineSetupScreen #onlineBoardSelector .board-card>div:nth-child(2){flex:1 1 auto;height:clamp(140px,26dvh,260px);min-height:120px;aspect-ratio:auto;}
+      #setupScreen #boardSelector .mini-board,#onlineSetupScreen #onlineBoardSelector .mini-board{width:100%;height:100%;max-height:100%;object-fit:contain;object-position:center;}
+      #setupScreen #roleSelector,#onlineSetupScreen #onlineRoleSelector{flex:0 0 auto;gap:clamp(16px,2.2vw,30px);margin-bottom:0;}
+      #setupScreen .role-card,#onlineSetupScreen .online-role-card{padding:clamp(14px,2.2dvh,24px) 24px;}
+      #setupScreen .role-card img,#onlineSetupScreen .online-role-card img{max-height:52px;height:52px;width:52px;}
+      #setupScreen .glass,#onlineSetupScreen .glass{max-width:100%;}
+      #setupScreen>div>.glass,#onlineSetupScreen>div>.glass{padding:clamp(14px,2dvh,22px) 28px;margin-bottom:0;flex:0 0 auto;}
+      #setupScreen #btnStartGame,#onlineSetupScreen #btnOnlineBegin{min-width:300px;padding:clamp(14px,2dvh,18px) 44px;font-size:1.125rem;}
     }
     @media(max-height:720px) and (min-width:768px){
-      #setupScreen{padding-top:44px;padding-bottom:8px;}
-      #setupScreen #boardSelector .board-card>div:nth-child(2){height:clamp(100px,19dvh,160px);}
-      #setupScreen #boardSelector{margin-bottom:6px;}
-      #setupScreen #roleSelector{margin-bottom:6px;}
-      #setupScreen .glass{padding-top:8px;padding-bottom:8px;}
+      #setupScreen,#onlineSetupScreen{padding:54px 28px 18px;}
+      #setupScreen>div,#onlineSetupScreen>div{gap:clamp(12px,2dvh,20px);}
+      #setupScreen #boardSelector .board-card>div:nth-child(2),#onlineSetupScreen #onlineBoardSelector .board-card>div:nth-child(2){height:clamp(105px,20dvh,175px);min-height:96px;}
+      #setupScreen .role-card,#onlineSetupScreen .online-role-card{padding:10px 18px;}
+      #setupScreen .role-card img,#onlineSetupScreen .online-role-card img{height:42px;width:42px;}
+      #setupScreen>div>.glass,#onlineSetupScreen>div>.glass{padding:10px 22px;}
+      #setupScreen #btnStartGame,#onlineSetupScreen #btnOnlineBegin{padding:12px 36px;font-size:1rem;}
     }
   </style>
 </head>
@@ -246,7 +294,7 @@
       </div>
 
       <!-- Create / Join Buttons -->
-      <div class="grid grid-cols-2 gap-3 mb-4">
+      <div class="grid grid-cols-2 gap-3">
         <button id="btnCreateRoom" type="button" class="py-3 px-4 rounded-2xl bg-rose-500 text-white font-black text-sm hover:bg-rose-400 active:scale-[0.98] transition">
           ルーム作成
         </button>
@@ -254,37 +302,63 @@
           入室
         </button>
       </div>
+    </div>
+  </div>
 
-      <!-- Room Status Badge -->
-      <div id="onlineStatus" class="hidden rounded-2xl bg-slate-950/80 border border-slate-700/80 px-4 py-3 text-center">
-        <div id="onlineStatusText" class="text-xs font-bold text-cyan-300"></div>
-        <button id="btnLeaveRoom" type="button" class="mt-2 px-3 py-1 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-300 hover:bg-slate-700 transition">キャンセル</button>
-      </div>
-      <div id="onlineRoomControls" class="hidden mt-4 rounded-2xl border border-cyan-500/30 bg-slate-950/70 p-4 text-center">
-        <p id="onlineRoomHelp" class="text-xs font-bold text-slate-300 mb-3">参加者を待っています…</p>
-              <!-- Host Board & Turn Options -->
-      <div id="onlineRoomSettings" class="hidden grid grid-cols-2 gap-2.5 mt-4 mb-3">
-        <div>
-          <span class="block text-[11px] font-bold text-slate-400 mb-1">盤面</span>
-          <select id="onlineBoardSelect" class="w-full px-2.5 py-2 rounded-xl bg-slate-950/90 border border-slate-700 text-xs font-bold text-slate-200 focus:outline-none focus:border-cyan-400">
-            <option value="hex">六角リング回廊</option>
-            <option value="metro">路線ノードマップ</option>
-            <option value="islands">孤島と橋</option>
-          </select>
-        </div>
-        <div>
-          <span class="block text-[11px] font-bold text-slate-400 mb-1">TURN</span>
-          <select id="onlineTurnSelect" class="w-full px-2.5 py-2 rounded-xl bg-slate-950/90 border border-slate-700 text-xs font-bold text-slate-200 focus:outline-none focus:border-cyan-400">
-            <option value="12">12</option>
-            <option value="16" selected>16</option>
-            <option value="20">20</option>
-          </select>
+  <!-- ONLINE ROOM SETUP SCREEN -->
+  <div id="onlineSetupScreen" class="hidden relative flex-1 flex flex-col items-center justify-center p-3 sm:p-6 pt-14 sm:pt-16">
+    <button id="btnOnlineSetupLeave" type="button" class="absolute top-3 left-3 sm:top-4 sm:left-4 px-3.5 py-2 rounded-xl glass text-xs font-bold text-slate-200 hover:bg-slate-800 transition z-10">退出</button>
+    <button id="btnOnlineSetupRules" type="button" class="absolute top-3 right-3 sm:top-4 sm:right-4 px-3.5 py-2 rounded-xl glass text-xs font-bold text-slate-200 hover:bg-slate-800 transition z-10">ルール</button>
+    <div class="w-full max-w-4xl">
+      <div class="text-center mb-3 sm:mb-4">
+        <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-white">
+          SHADOW <span class="text-cyan-400">CHASE</span>
+        </h1>
+        <div class="mt-2 inline-flex flex-wrap items-center justify-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-950/80 border border-cyan-500/35">
+          <span id="onlineStatusText" class="text-xs font-bold text-cyan-300"></span>
+          <span class="text-slate-600">|</span>
+          <span id="onlineRoomHelp" class="text-xs font-bold text-slate-300">相手を待っています…</span>
         </div>
       </div>
 
-        <button id="btnOnlineBegin" type="button" disabled class="w-full mt-2 px-5 py-3 rounded-xl bg-gradient-to-r from-rose-500 to-cyan-500 font-black text-white disabled:opacity-35 disabled:cursor-not-allowed">対戦を開始</button>
+      <!-- Board Selection -->
+      <div class="grid grid-cols-3 gap-2 sm:gap-4 mb-3 sm:mb-4" id="onlineBoardSelector"></div>
+
+      <!-- Role Display (Synced by room host/guest) -->
+      <div class="grid grid-cols-2 gap-2 sm:gap-3 mb-3 sm:mb-4" id="onlineRoleSelector">
+        <div data-online-role="chaser" class="online-role-card rounded-2xl p-3 sm:p-4 flex items-center justify-center gap-2 sm:gap-3">
+          <img src="data:image/jpeg;base64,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" alt="鬼" class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl object-cover shadow-[0_0_12px_rgba(244,63,94,0.45)]" />
+          <div class="flex flex-col items-start leading-tight">
+            <span class="font-black text-base text-white">鬼</span>
+            <span class="online-role-badge text-[10px] font-bold text-rose-300">ホスト</span>
+          </div>
+        </div>
+        <div data-online-role="runner" class="online-role-card rounded-2xl p-3 sm:p-4 flex items-center justify-center gap-2 sm:gap-3">
+          <img src="data:image/jpeg;base64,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" alt="逃走者" class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl object-cover shadow-[0_0_12px_rgba(6,182,212,0.45)]" />
+          <div class="flex flex-col items-start leading-tight">
+            <span class="font-black text-base text-white">逃走者</span>
+            <span class="online-role-badge text-[10px] font-bold text-cyan-300">ゲスト</span>
+          </div>
+        </div>
       </div>
 
+      <!-- Options -->
+      <div class="glass rounded-2xl p-3 sm:p-4 flex flex-wrap items-center justify-center gap-3 sm:gap-6 mb-4 sm:mb-5">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold text-slate-400">TURN</span>
+          <div class="flex gap-1.5" id="onlineTurnSelector">
+            <button type="button" data-oturns="12" class="online-turn-btn px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800/70 text-slate-300 hover:bg-slate-700/70 transition">12</button>
+            <button type="button" data-oturns="16" class="online-turn-btn px-3 py-1.5 rounded-xl text-xs font-bold border border-sky-400 bg-sky-500/20 text-sky-200 transition">16</button>
+            <button type="button" data-oturns="20" class="online-turn-btn px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800/70 text-slate-300 hover:bg-slate-700/70 transition">20</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-center">
+        <button id="btnOnlineBegin" type="button" disabled class="w-full sm:w-64 py-3 sm:py-3.5 px-8 rounded-2xl bg-gradient-to-r from-rose-500 via-pink-500 to-cyan-500 text-white font-black text-base sm:text-lg tracking-wide shadow-lg shadow-rose-500/25 hover:brightness-110 active:scale-[0.98] disabled:opacity-35 disabled:cursor-not-allowed transition">
+          対戦開始
+        </button>
+      </div>
     </div>
   </div>
 
@@ -619,7 +693,9 @@ const onlineIdentity=firebase.auth().signInAnonymously().then(r=>r.user.uid);
   let gameMode = 'cpu'; // 'cpu' | 'online'
   let roomChannel = null;
   let roomKey = '';
-  let onlineRole = 'chaser'; // host = chaser, guest = runner
+  let onlineRole = 'chaser'; // current player's role ('chaser' | 'runner')
+  let isRoomHost = true;     // true = room creator, false = guest
+  let onlineHostRole = 'chaser';
   let onlineWaiting = false;
   let pendingRemotePlan = null;
   let pendingLocalPlan = null;
@@ -628,6 +704,9 @@ const onlineIdentity=firebase.auth().signInAnonymously().then(r=>r.user.uid);
   const $ = id => document.getElementById(id);
   const setupScreen = $('setupScreen');
   const onlineScreen = $('onlineScreen');
+  const onlineSetupScreen = $('onlineSetupScreen');
+  let onlineSelectedBoardId = 'hex';
+  let onlineSelectedTurns = 16;
   const gameScreen = $('gameScreen');
   const boardCanvas = $('boardCanvas');
   const ctx = boardCanvas.getContext('2d');
@@ -820,11 +899,11 @@ const onlineIdentity=firebase.auth().signInAnonymously().then(r=>r.user.uid);
     }
   }
 
-  document.querySelectorAll('.role-card').forEach(btn => {
+  document.querySelectorAll('#roleSelector .role-card').forEach(btn => {
     btn.addEventListener('click', () => {
       sfx.unlock(); sfx.click();
       playerRoleSetting = btn.dataset.role;
-      document.querySelectorAll('.role-card').forEach(x => {
+      document.querySelectorAll('#roleSelector .role-card').forEach(x => {
         x.classList.remove('selected-chaser', 'selected-runner');
         if (x.dataset.role === playerRoleSetting) x.classList.add(playerRoleSetting === 'chaser' ? 'selected-chaser' : 'selected-runner');
       });
@@ -1179,10 +1258,7 @@ const onlineIdentity=firebase.auth().signInAnonymously().then(r=>r.user.uid);
   function closeOnlineChannel() {
     if(roomChannel){const old=roomChannel;roomChannel=null;old.close();}
     onlineWaiting=false;pendingRemotePlan=null;pendingLocalPlan=null;
-    $('onlineStatus').classList.add('hidden');
-    $('onlineRoomControls').classList.add('hidden');
-    $('onlineRoomSettings').classList.add('hidden');
-    $('btnOnlineBegin').disabled = true;
+    if ($('btnOnlineBegin')) $('btnOnlineBegin').disabled = true;
   }
   function randomPassphrase(){
     const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -1194,7 +1270,7 @@ const onlineIdentity=firebase.auth().signInAnonymously().then(r=>r.user.uid);
     if(!/^[A-Z0-9-]{4,24}$/.test(roomKey))throw Error('合言葉は英数字4～24文字で入力してください');
     const uid=await onlineIdentity;
     const room=onlineDb.ref('rooms/'+roomKey);
-    const hostMode=onlineRole==='chaser';
+    const hostMode=isRoomHost;
     if(hostMode){
       const tx=await room.transaction(v=>v===null?{host:uid,guest:'',createdAt:firebase.database.ServerValue.TIMESTAMP}:undefined,undefined,false);
       if(!tx.committed)throw Error('この合言葉は使用中です。前の部屋を退出するか別の合言葉を選んでください');
@@ -1210,8 +1286,17 @@ const onlineIdentity=firebase.auth().signInAnonymously().then(r=>r.user.uid);
     const revealed=new Set();
     const messages=room.child('messages');
     const raw=async m=>{if(active)await messages.push({...m,sender:uid,ts:firebase.database.ServerValue.TIMESTAMP});};
+    // Firebase RTDBはnull/undefinedのキーを削除するため、ハッシュ計算・反映の前に必ず正規化する
+    const normalizePlan=p=>({
+      dest:p&&p.dest!==undefined&&p.dest!==null?Number(p.dest):null,
+      path:Array.isArray(p&&p.path)?p.path.map(Number):[],
+      itemIdx:p&&p.itemIdx!==undefined&&p.itemIdx!==null?Number(p.itemIdx):null,
+      itemId:p&&p.itemId!==undefined&&p.itemId!==null?String(p.itemId):null,
+      targetNode:p&&p.targetNode!==undefined&&p.targetNode!==null?Number(p.targetNode):null,
+    });
     const digest=async(plan,salt)=>{
-      const data=new TextEncoder().encode(JSON.stringify(plan)+':'+salt);
+      const norm=normalizePlan(plan);
+      const data=new TextEncoder().encode(JSON.stringify(norm)+':'+salt);
       const hash=await crypto.subtle.digest('SHA-256',data);
       return Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('');
     };
@@ -1229,10 +1314,12 @@ const onlineIdentity=firebase.auth().signInAnonymously().then(r=>r.user.uid);
         if(m.type==='START'||m.type==='RESTART'){
           epoch=m.epoch;ownCommit=otherCommit=ownPlan=null;handleRoomMessage(m);
         }else if(m.type==='JOIN'&&hostMode){handleRoomMessage(m);}
+        else if(m.type==='CONFIG'&&!hostMode){handleRoomMessage(m);}
         else if(m.type==='COMMIT'&&m.epoch===epoch){otherCommit=m;await reveal();}
         else if(m.type==='REVEAL'&&m.epoch===epoch&&otherCommit&&m.turn===otherCommit.turn){
-          if(await digest(m.plan,m.salt)!==otherCommit.hash){showToast('相手の行動検証に失敗しました',5000);return;}
-          handleRoomMessage({type:'PLAN',plan:m.plan,turn:m.turn});
+          const normPlan=normalizePlan(m.plan);
+          if(await digest(normPlan,m.salt)!==otherCommit.hash){showToast('相手の行動検証に失敗しました',5000);return;}
+          handleRoomMessage({type:'PLAN',plan:normPlan,turn:m.turn});
         }else if(m.type==='LEAVE')handleRoomMessage(m);
       }catch(e){console.error(e);showToast('通信処理エラー: '+e.message,5000);}
     };
@@ -1244,9 +1331,10 @@ const onlineIdentity=firebase.auth().signInAnonymously().then(r=>r.user.uid);
             epoch=crypto.randomUUID();ownCommit=otherCommit=ownPlan=null;
             await raw({...m,epoch});
           }else if(m.type==='PLAN'){
+            const normPlan=normalizePlan(m.plan);
             const salt=crypto.randomUUID();
-            ownPlan={plan:m.plan,salt};
-            ownCommit={type:'COMMIT',epoch,turn:state.turn,hash:await digest(m.plan,salt)};
+            ownPlan={plan:normPlan,salt};
+            ownCommit={type:'COMMIT',epoch,turn:state.turn,hash:await digest(normPlan,salt)};
             await raw(ownCommit);await reveal();
           }else await raw(m);
         }catch(e){console.error(e);showToast('送信エラー: '+e.message,6000);}
@@ -1261,12 +1349,24 @@ const onlineIdentity=firebase.auth().signInAnonymously().then(r=>r.user.uid);
   }
   function handleRoomMessage(msg) {
     if (!msg || !msg.type) return;
-    if (msg.type === 'JOIN' && onlineRole === 'chaser' && !state) {
+    if (msg.type === 'JOIN' && isRoomHost && !state) {
       $('btnOnlineBegin').disabled = false;
-      $('onlineRoomHelp').textContent = '相手が入室しました。設定を選んで開始してください。';
+      $('onlineRoomHelp').textContent = '相手が入室しました';
       $('onlineStatusText').textContent = `合言葉「${roomKey}」・2人接続中`;
-    } else if (msg.type === 'START' && onlineRole === 'runner') {
-      startOnlineGame('runner', msg.seed);
+      if (roomChannel) roomChannel.postMessage({ type: 'CONFIG', bId: onlineSelectedBoardId, mTurns: onlineSelectedTurns, hostRole: onlineHostRole });
+    } else if (msg.type === 'CONFIG' && !isRoomHost && !state) {
+      if (msg.bId) onlineSelectedBoardId = msg.bId;
+      if (msg.mTurns) onlineSelectedTurns = Number(msg.mTurns);
+      if (msg.hostRole === 'chaser' || msg.hostRole === 'runner') {
+        onlineHostRole = msg.hostRole;
+        onlineRole = onlineHostRole === 'chaser' ? 'runner' : 'chaser';
+      }
+      renderOnlineSetupUI();
+    } else if (msg.type === 'START' && !isRoomHost) {
+      const hr = (msg.seed && (msg.seed.hostRole === 'chaser' || msg.seed.hostRole === 'runner')) ? msg.seed.hostRole : onlineHostRole;
+      onlineHostRole = hr;
+      const guestRole = hr === 'chaser' ? 'runner' : 'chaser';
+      startOnlineGame(guestRole, msg.seed);
     } else if (msg.type === 'PLAN' && state && gameMode === 'online' && msg.turn === state.turn && state.phase !== 'resolving' && state.phase !== 'gameover') {
       pendingRemotePlan = msg.plan;
       tryExecuteOnlineTurn();
@@ -1274,6 +1374,11 @@ const onlineIdentity=firebase.auth().signInAnonymously().then(r=>r.user.uid);
       startOnlineGame(onlineRole, msg.seed);
     } else if (msg.type === 'LEAVE' && gameMode === 'online') {
       showToast('相手が退出しました', 2600);
+      if (!state && isRoomHost) {
+        $('btnOnlineBegin').disabled = true;
+        $('onlineRoomHelp').textContent = '参加者を待っています…';
+        $('onlineStatusText').textContent = `合言葉「${roomKey}」で待機中`;
+      }
     }
   }
   function startOnlineGame(role, seed) {
@@ -1286,6 +1391,7 @@ const onlineIdentity=firebase.auth().signInAnonymously().then(r=>r.user.uid);
     pendingRemotePlan = null;
     pendingLocalPlan = null;
     onlineScreen.classList.add('hidden');
+    onlineSetupScreen.classList.add('hidden');
     startNewGame(seed.firstOrb, seed.itemSeed);
     $('hudBoardName').textContent = `${getBoard(seed.bId).name} · ${roomKey}`;
   }
@@ -1310,6 +1416,7 @@ const onlineIdentity=firebase.auth().signInAnonymously().then(r=>r.user.uid);
     gameMode = 'cpu';
     closeOnlineChannel();
     $('titleScreen').classList.add('hidden');
+    onlineSetupScreen.classList.add('hidden');
     setupScreen.classList.remove('hidden');
     renderBoardCards();
   });
@@ -1331,51 +1438,127 @@ const onlineIdentity=firebase.auth().signInAnonymously().then(r=>r.user.uid);
     sfx.unlock(); sfx.click();
     $('roomPassInput').value = randomPassphrase();
   });
+  function renderOnlineSetupUI() {
+    const isHost = isRoomHost;
+    const bWrap = $('onlineBoardSelector');
+    bWrap.innerHTML = '';
+    for (const b of BOARDS) {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.disabled = !isHost;
+      card.className = `board-card glass rounded-xl sm:rounded-2xl p-1.5 sm:p-3 text-left flex flex-col gap-1.5 sm:gap-2 ${b.id === onlineSelectedBoardId ? 'selected' : (isHost ? 'hover:border-slate-500' : 'opacity-65 cursor-default')}`;
+      card.innerHTML = `
+        <div class="flex items-center justify-between gap-1">
+          <span class="font-bold text-[10px] sm:text-sm text-white truncate">${b.name}</span>
+          <span class="hidden sm:inline-flex text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-sky-300 border border-slate-700 shrink-0">${b.tag}</span>
+        </div>
+        <div class="w-full aspect-[4/3] sm:aspect-[16/10] rounded-lg sm:rounded-xl bg-slate-950/80 border border-slate-800 overflow-hidden relative">
+          <canvas class="mini-board w-full h-full block"></canvas>
+        </div>
+      `;
+      if (isHost) {
+        card.addEventListener('click', () => {
+          sfx.unlock(); sfx.click();
+          onlineSelectedBoardId = b.id;
+          renderOnlineSetupUI();
+          if (roomChannel) roomChannel.postMessage({ type: 'CONFIG', bId: onlineSelectedBoardId, mTurns: onlineSelectedTurns, hostRole: onlineHostRole });
+        });
+      }
+      bWrap.appendChild(card);
+      drawMiniBoard(card.querySelector('.mini-board'), b);
+    }
+    document.querySelectorAll('#onlineRoleSelector [data-online-role]').forEach(el => {
+      const r = el.dataset.onlineRole;
+      el.classList.remove('is-chaser-selected', 'is-runner-selected', 'is-host-selectable');
+      if (isHost) el.classList.add('is-host-selectable');
+      if (r === onlineRole) el.classList.add(r === 'chaser' ? 'is-chaser-selected' : 'is-runner-selected');
+      const badge = el.querySelector('.online-role-badge');
+      if (badge) badge.textContent = r === onlineRole ? 'あなた' : '相手';
+    });
+    document.querySelectorAll('#onlineRoleSelector [data-online-role]').forEach(el => {
+    el.addEventListener('click', () => {
+      if (!isRoomHost || state) return;
+      const picked = el.dataset.onlineRole;
+      if (picked !== 'chaser' && picked !== 'runner') return;
+      sfx.unlock(); sfx.click();
+      onlineHostRole = picked;
+      onlineRole = picked;
+      renderOnlineSetupUI();
+      if (roomChannel) roomChannel.postMessage({ type: 'CONFIG', bId: onlineSelectedBoardId, mTurns: onlineSelectedTurns, hostRole: onlineHostRole });
+    });
+  });
+  document.querySelectorAll('.online-turn-btn').forEach(btn => {
+      btn.disabled = !isHost;
+      const active = Number(btn.dataset.oturns) === onlineSelectedTurns;
+      btn.className = `online-turn-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition ${active ? 'border-sky-400 bg-sky-500/20 text-sky-200' : (isHost ? 'border-slate-700 bg-slate-800/70 text-slate-300 hover:bg-slate-700/70' : 'border-slate-800 bg-slate-900/50 text-slate-500 cursor-default')}`;
+    });
+  }
+  document.querySelectorAll('.online-turn-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (!isRoomHost) return;
+      sfx.unlock(); sfx.click();
+      onlineSelectedTurns = Number(btn.dataset.oturns);
+      renderOnlineSetupUI();
+      if (roomChannel) roomChannel.postMessage({ type: 'CONFIG', bId: onlineSelectedBoardId, mTurns: onlineSelectedTurns, hostRole: onlineHostRole });
+    });
+  });
+  $('btnOnlineSetupLeave').addEventListener('click', () => {
+    sfx.unlock(); sfx.click();
+    if (roomChannel) roomChannel.postMessage({ type: 'LEAVE' });
+    closeOnlineChannel();
+    state = null;
+    onlineSetupScreen.classList.add('hidden');
+    onlineScreen.classList.remove('hidden');
+  });
+  $('btnOnlineSetupRules').addEventListener('click', () => $('rulesModal').classList.remove('hidden'));
   $('btnCreateRoom').addEventListener('click', async () => {
     sfx.unlock(); sfx.confirm();
     const key = $('roomPassInput').value.trim().toUpperCase();
     if (!key) { $('roomPassInput').focus(); return; }
-    onlineRole = 'chaser';
+    isRoomHost = true;
+    onlineHostRole = playerRoleSetting === 'runner' ? 'runner' : 'chaser';
+    onlineRole = onlineHostRole;
+    onlineSelectedBoardId = selectedBoardId;
+    onlineSelectedTurns = maxTurnsSetting;
     state = null;
     try{await openRoomChannel(key);}catch(e){showToast(e.message,6000);return;}
-    $('onlineStatus').classList.remove('hidden');
-    $('onlineStatusText').textContent = `合言葉「${key}」で待機中…`;
-    $('onlineRoomControls').classList.remove('hidden');
-    $('onlineRoomSettings').classList.remove('hidden');
-    $('btnOnlineBegin').classList.remove('hidden');
+    onlineScreen.classList.add('hidden');
+    onlineSetupScreen.classList.remove('hidden');
+    $('onlineStatusText').textContent = `合言葉「${key}」で待機中`;
+    $('onlineRoomHelp').textContent = '参加者を待っています…';
+    $('btnOnlineBegin').textContent = '対戦開始';
     $('btnOnlineBegin').disabled = true;
-    $('onlineRoomHelp').textContent = '相手が入室したら、設定を決めて開始できます。';
+    renderOnlineSetupUI();
   });
   $('btnJoinRoom').addEventListener('click', async () => {
     sfx.unlock(); sfx.confirm();
     const key = $('roomPassInput').value.trim().toUpperCase();
     if (!key) { $('roomPassInput').focus(); return; }
+    isRoomHost = false;
+    onlineHostRole = 'chaser';
     onlineRole = 'runner';
     state = null;
     try{await openRoomChannel(key);}catch(e){showToast(e.message,6000);return;}
-    $('onlineStatus').classList.remove('hidden');
-    $('onlineStatusText').textContent = `合言葉「${key}」に接続中…`;
-    $('onlineRoomControls').classList.remove('hidden');
-    $('onlineRoomSettings').classList.add('hidden');
-    $('btnOnlineBegin').classList.add('hidden');
-    $('onlineRoomHelp').textContent = '入室しました。ホストが設定を決めるまでお待ちください。';
+    onlineScreen.classList.add('hidden');
+    onlineSetupScreen.classList.remove('hidden');
+    $('onlineStatusText').textContent = `合言葉「${key}」・2人接続中`;
+    $('onlineRoomHelp').textContent = 'ホストの設定・開始を待機中…';
+    $('btnOnlineBegin').textContent = 'ホストの開始待ち…';
+    $('btnOnlineBegin').disabled = true;
+    renderOnlineSetupUI();
     roomChannel.postMessage({ type: 'JOIN' });
   });
   $('btnOnlineBegin').addEventListener('click', () => {
-    if (onlineRole !== 'chaser' || !roomChannel || state || $('btnOnlineBegin').disabled) return;
-    const bId = $('onlineBoardSelect').value;
-    const mTurns = Number($('onlineTurnSelect').value);
+    if (!isRoomHost || !roomChannel || state || $('btnOnlineBegin').disabled) return;
+    const bId = onlineSelectedBoardId;
+    const mTurns = onlineSelectedTurns;
     const board = getBoard(bId);
     const farNodes = board.nodes.map(n => n.id).filter(id => id !== board.chaserStart && id !== board.runnerStart);
     const firstOrb = farNodes[Math.floor(Math.random() * farNodes.length)];
-    const seed = { bId, mTurns, firstOrb, itemSeed: Math.floor(Math.random() * 0xffffffff) };
+    const seed = { bId, mTurns, hostRole: onlineHostRole, firstOrb, itemSeed: Math.floor(Math.random() * 0xffffffff) };
     $('btnOnlineBegin').disabled = true;
     roomChannel.postMessage({ type:'START', seed });
-    startOnlineGame('chaser', seed);
-  });
-  $('btnLeaveRoom').addEventListener('click', () => {
-    sfx.click();
-    closeOnlineChannel();
+    startOnlineGame(onlineHostRole, seed);
   });
   $('btnSetupToTitle').addEventListener('click', () => {
     sfx.unlock(); sfx.click();
@@ -1564,7 +1747,7 @@ const onlineIdentity=firebase.auth().signInAnonymously().then(r=>r.user.uid);
     let chaserTo = cp.dest, runnerTo = rp.dest;
     const events = [];
 
-    if (cp.itemIdx !== null) {
+    if (cp.itemIdx !== null && cp.itemIdx !== undefined) {
       state.chaserItems.splice(cp.itemIdx, 1);
       if (cp.itemId === 'block' && cp.targetNode !== null) {
         state.blockades.push({ node: cp.targetNode, turnsLeft: 2 });
@@ -1582,7 +1765,7 @@ const onlineIdentity=firebase.auth().signInAnonymously().then(r=>r.user.uid);
 
     let runnerUsedSmoke = false;
     let usedDecoyThisTurn = false;
-    if (rp.itemIdx !== null) {
+    if (rp.itemIdx !== null && rp.itemIdx !== undefined) {
       state.runnerItems.splice(rp.itemIdx, 1);
       if (rp.itemId === 'smoke') {
         runnerUsedSmoke = true;
@@ -1821,8 +2004,8 @@ const onlineIdentity=firebase.auth().signInAnonymously().then(r=>r.user.uid);
     const nodes = (state && state.board && state.board.nodes) ? state.board.nodes : [];
     const maxNX = (nodes.length ? Math.max(...nodes.map(n => Math.abs(n.x))) : 0.82) * boardHorizontalSpread();
     const maxNY = nodes.length ? Math.max(...nodes.map(n => Math.abs(n.y))) : 0.80;
-    const padX = Math.max(28, w * 0.085);
-    const padY = Math.max(30, h * 0.095);
+    const padX = w < 640 ? Math.max(22, w * 0.065) : Math.max(28, w * 0.085);
+    const padY = w < 640 ? Math.max(24, h * 0.07) : Math.max(30, h * 0.095);
     view.scale = Math.min((w / 2 - padX) / Math.max(0.1, maxNX), (h / 2 - padY) / Math.max(0.1, maxNY));
   }
   window.addEventListener('resize', () => { if (!gameScreen.classList.contains('hidden')) resizeCanvas(); });
