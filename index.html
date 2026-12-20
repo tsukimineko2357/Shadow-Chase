@@ -53,6 +53,97 @@
       box-shadow: 0 0 16px rgba(245, 158, 11, 0.32);
     }
     canvas { touch-action: none; }
+    html,body{max-width:100%;overflow-x:hidden;}
+    #gameScreen{height:auto;overflow:visible;}
+    #canvasWrap{min-width:0;}
+    #boardCanvas{max-width:100%;display:block;}
+    @media(min-width:900px){
+      #canvasWrap{max-width:none;width:100%;}
+      #gameScreen main{width:100%;padding-left:12px;padding-right:12px;}
+    }
+    @media(max-width:767px){
+      #titleScreen{overflow-y:auto;justify-content:flex-start;padding-top:24px;padding-bottom:24px;}
+      #setupScreen,#onlineScreen{justify-content:flex-start;padding-top:64px;padding-bottom:24px;}
+      #gameScreen{min-height:100dvh;}
+      #canvasWrap{height:clamp(260px,75vw,460px);min-height:260px;}
+      #gameScreen main{flex:0 0 auto;min-height:0;}
+      input,select,button{max-width:100%;}
+    }
+    @media(min-width:768px){
+      #gameScreen{height:100dvh;min-height:0;overflow-y:auto;}
+      #gameScreen main{flex:0 0 auto;min-height:0;height:clamp(330px,calc(100dvh - 165px),720px);}
+      #canvasWrap{height:100%;min-height:0;}
+      #gameScreen footer{flex-shrink:0;}
+    }
+
+    @media(min-width:1024px){
+      #gameScreen{display:grid;grid-template-columns:minmax(0,1fr) 270px;grid-template-rows:auto auto minmax(0,1fr);height:100dvh;min-height:0;overflow:hidden;}
+      #gameScreen.hidden{display:none;}
+      #gameScreen>header,#gameScreen>header+div{grid-column:1 / -1;}
+      #gameScreen main{grid-column:1;grid-row:3;height:100%;min-height:0;min-width:0;overflow:hidden;}
+      #canvasWrap{height:100%;width:100%;min-height:0;}
+      #gameScreen footer{grid-column:2;grid-row:3;min-width:0;height:100%;padding:20px 14px;overflow-y:auto;border-left:1px solid #334155;display:flex;align-items:center;justify-content:center;}
+      #gameScreen footer>div{width:100%;display:flex;flex-direction:column;align-items:stretch;gap:22px;max-width:none;}
+      #gameScreen footer>div>div{width:100%;justify-content:center;flex-wrap:wrap;}
+      #itemBar{overflow-x:visible;flex-wrap:wrap;justify-content:center;}
+      #gameScreen footer button{min-height:44px;}
+    }
+
+    @media(min-width:1024px){
+      html:has(#gameScreen:not(.hidden)),body:has(#gameScreen:not(.hidden)){height:100dvh;min-height:0;overflow:hidden;}
+      #gameScreen{grid-template-rows:auto minmax(0,1fr);width:100%;max-height:100dvh;}
+      #gameScreen>header{grid-column:1/-1;grid-row:1;}
+      #gameScreen>header+div{display:none;}
+      #gameScreen main{grid-column:1;grid-row:2;height:100%;min-height:0;padding:4px 8px;}
+      #gameScreen footer{grid-column:2;grid-row:2;overflow:hidden;min-height:0;height:100%;padding:12px 16px;}
+      #gameScreen footer>div{height:100%;min-height:0;display:flex;flex-direction:column;justify-content:space-around;gap:8px;}
+      #gameScreen footer>div>div{flex:0 0 auto;}
+      #desktopOpponent{display:flex!important;flex-direction:column;align-items:center;gap:6px;max-width:100%;}
+      #desktopOpponent:before{content:'相手のアイテム';color:#94a3b8;font-size:12px;font-weight:700;}
+      #desktopOpponent .opponent-items{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;}
+      #desktopOpponent .opponent-items>div{max-width:100%;}
+      #itemBar{gap:10px;}
+      #itemBar .item-btn{padding:12px 14px!important;min-height:64px;gap:8px;}
+      #itemBar .item-btn svg{width:34px;height:34px;}
+      #itemBar .item-btn span{font-size:13px;}
+      #gameScreen footer>div>div:last-child{gap:12px;}
+      #gameScreen footer #btnStay,#gameScreen footer #btnConfirm{padding:12px 16px;min-height:50px;}
+    }
+
+    @media(min-width:1024px){
+      #desktopOpponent{display:none!important;}
+      #boardOpponent{display:flex!important;position:absolute;top:12px;left:14px;z-index:12;max-width:45%;flex-direction:column;align-items:flex-start;gap:8px;pointer-events:none;padding:12px 14px;border-radius:16px;background:rgba(9,16,32,.84);border:1px solid rgba(100,116,139,.38);box-shadow:0 12px 30px rgba(0,0,0,.25);backdrop-filter:blur(8px);}
+      #boardOpponent:before{content:'相手のアイテム';font-size:12px;letter-spacing:.08em;font-weight:800;color:#94a3b8;}
+      #boardOpponent .opponent-items{display:flex;flex-wrap:wrap;gap:7px;justify-content:flex-start;}
+      #gameScreen footer{background:linear-gradient(165deg,rgba(22,33,55,.97),rgba(7,12,26,.98));border-left:1px solid rgba(56,189,248,.25);padding:18px 16px;}
+      #gameScreen footer>div{justify-content:space-between;gap:14px;}
+      #gameScreen footer>div>div:first-child{padding:16px 8px 20px;border-bottom:1px solid rgba(148,163,184,.22);background:radial-gradient(ellipse at top,rgba(244,63,94,.10),transparent 72%);border-radius:16px;}
+      #gameScreen footer #itemBar{flex:1 1 auto;min-height:0;align-content:center;align-items:center;justify-content:center;gap:10px;padding:12px 4px;}
+      #gameScreen footer .item-btn{border-radius:16px;box-shadow:0 4px 16px rgba(0,0,0,.25);}
+      #gameScreen footer .item-btn:hover{transform:translateY(-2px);border-color:#38bdf8;}
+      #gameScreen footer>div>div:last-child{padding:20px 0 8px;border-top:1px solid rgba(148,163,184,.22);}
+      #gameScreen footer #btnConfirm{box-shadow:0 0 18px rgba(244,63,94,.18);}
+    }
+
+    @media(min-width:768px){
+      #setupScreen{height:100dvh;min-height:0;overflow-y:auto;justify-content:center;padding:48px 20px 12px;}
+      #setupScreen>div{max-height:calc(100dvh - 64px);min-height:0;display:flex;flex-direction:column;justify-content:center;overflow-y:auto;}
+      #setupScreen #boardSelector{min-height:0;flex:0 1 auto;}
+      #setupScreen #boardSelector .board-card{min-height:0;}
+      #setupScreen #boardSelector .board-card>div:nth-child(2){height:clamp(125px,23dvh,205px);aspect-ratio:auto;flex:0 0 auto;}
+      #setupScreen #boardSelector .mini-board{width:100%;height:100%;max-height:100%;object-fit:contain;object-position:center;}
+      #setupScreen #roleSelector{flex:0 0 auto;}
+      #setupScreen .role-card{padding:8px 12px;}
+      #setupScreen .role-card img{max-height:40px;width:auto;}
+      #setupScreen .glass{max-width:100%;}
+    }
+    @media(max-height:720px) and (min-width:768px){
+      #setupScreen{padding-top:44px;padding-bottom:8px;}
+      #setupScreen #boardSelector .board-card>div:nth-child(2){height:clamp(100px,19dvh,160px);}
+      #setupScreen #boardSelector{margin-bottom:6px;}
+      #setupScreen #roleSelector{margin-bottom:6px;}
+      #setupScreen .glass{padding-top:8px;padding-bottom:8px;}
+    }
   </style>
 </head>
 <body class="flex flex-col min-h-screen select-none">
@@ -154,8 +245,25 @@
         </div>
       </div>
 
-      <!-- Host Board & Turn Options -->
-      <div class="grid grid-cols-2 gap-2.5 mb-5">
+      <!-- Create / Join Buttons -->
+      <div class="grid grid-cols-2 gap-3 mb-4">
+        <button id="btnCreateRoom" type="button" class="py-3 px-4 rounded-2xl bg-rose-500 text-white font-black text-sm hover:bg-rose-400 active:scale-[0.98] transition">
+          ルーム作成
+        </button>
+        <button id="btnJoinRoom" type="button" class="py-3 px-4 rounded-2xl bg-cyan-400 text-slate-950 font-black text-sm hover:bg-cyan-300 active:scale-[0.98] transition">
+          入室
+        </button>
+      </div>
+
+      <!-- Room Status Badge -->
+      <div id="onlineStatus" class="hidden rounded-2xl bg-slate-950/80 border border-slate-700/80 px-4 py-3 text-center">
+        <div id="onlineStatusText" class="text-xs font-bold text-cyan-300"></div>
+        <button id="btnLeaveRoom" type="button" class="mt-2 px-3 py-1 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-300 hover:bg-slate-700 transition">キャンセル</button>
+      </div>
+      <div id="onlineRoomControls" class="hidden mt-4 rounded-2xl border border-cyan-500/30 bg-slate-950/70 p-4 text-center">
+        <p id="onlineRoomHelp" class="text-xs font-bold text-slate-300 mb-3">参加者を待っています…</p>
+              <!-- Host Board & Turn Options -->
+      <div id="onlineRoomSettings" class="hidden grid grid-cols-2 gap-2.5 mt-4 mb-3">
         <div>
           <span class="block text-[11px] font-bold text-slate-400 mb-1">盤面</span>
           <select id="onlineBoardSelect" class="w-full px-2.5 py-2 rounded-xl bg-slate-950/90 border border-slate-700 text-xs font-bold text-slate-200 focus:outline-none focus:border-cyan-400">
@@ -174,26 +282,14 @@
         </div>
       </div>
 
-      <!-- Create / Join Buttons -->
-      <div class="grid grid-cols-2 gap-3 mb-4">
-        <button id="btnCreateRoom" type="button" class="py-3 px-4 rounded-2xl bg-rose-500 text-white font-black text-sm hover:bg-rose-400 active:scale-[0.98] transition">
-          ルーム作成
-        </button>
-        <button id="btnJoinRoom" type="button" class="py-3 px-4 rounded-2xl bg-cyan-400 text-slate-950 font-black text-sm hover:bg-cyan-300 active:scale-[0.98] transition">
-          入室
-        </button>
+        <button id="btnOnlineBegin" type="button" disabled class="w-full mt-2 px-5 py-3 rounded-xl bg-gradient-to-r from-rose-500 to-cyan-500 font-black text-white disabled:opacity-35 disabled:cursor-not-allowed">対戦を開始</button>
       </div>
 
-      <!-- Room Status Badge -->
-      <div id="onlineStatus" class="hidden rounded-2xl bg-slate-950/80 border border-slate-700/80 px-4 py-3 text-center">
-        <div id="onlineStatusText" class="text-xs font-bold text-cyan-300"></div>
-        <button id="btnLeaveRoom" type="button" class="mt-2 px-3 py-1 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-300 hover:bg-slate-700 transition">キャンセル</button>
-      </div>
     </div>
   </div>
 
   <!-- GAME SCREEN -->
-  <div id="gameScreen" class="hidden flex-1 flex flex-col h-screen max-h-screen overflow-hidden">
+  <div id="gameScreen" class="hidden flex-1 flex flex-col min-h-[100dvh] lg:h-[100dvh]">
     <!-- Top HUD Row 1: Turn & Utility Controls -->
     <header class="glass px-3 sm:px-5 py-2 flex items-center justify-between gap-2 shrink-0 z-10">
       <div class="flex items-center gap-2 min-w-0">
@@ -218,9 +314,10 @@
     </div>
 
     <!-- Main Board Area -->
-    <main class="relative flex-1 min-h-0 flex items-center justify-center p-1 sm:p-2">
-      <div id="canvasWrap" class="relative w-full h-full max-w-6xl flex items-center justify-center">
+    <main class="relative flex-1 min-h-[min(70vw,420px)] lg:min-h-0 flex items-center justify-center p-2">
+      <div id="canvasWrap" class="relative w-full h-full min-h-[min(70vw,420px)] lg:min-h-0 max-w-6xl flex items-center justify-center">
         <canvas id="boardCanvas" class="w-full h-full block"></canvas>
+        <div id="boardOpponent" class="hidden" aria-label="相手のアイテム一覧"></div>
 
         <!-- Minimal Event Badge -->
         <div id="eventToast" class="pointer-events-none hidden absolute top-3 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-2xl glass-strong text-xs sm:text-sm font-bold text-amber-200 shadow-2xl border border-amber-400/40 whitespace-nowrap z-20 max-w-[92%] truncate"></div>
@@ -248,6 +345,7 @@
           <span id="activeRoleName" class="font-black text-sm sm:text-base text-white"></span>
         </div>
 
+        <div id="desktopOpponent" class="hidden" aria-label="相手のアイテム"></div>
         <div class="flex items-center gap-2 overflow-x-auto pb-0.5 sm:pb-0" id="itemBar"></div>
 
         <div class="flex items-center gap-2 shrink-0 justify-end">
@@ -302,18 +400,9 @@
 <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-database-compat.js"></script>
 <script>
-firebase.initializeApp({
- apiKey: "AIzaSyC1EwuyPhYjU6iwj78Ih89NlgRJ3VnmFj8",
- authDomain: "shadow-chase-18d1a.firebaseapp.com",
- databaseURL: "https://shadow-chase-18d1a-default-rtdb.asia-southeast1.firebasedatabase.app",
- projectId: "shadow-chase-18d1a",
- storageBucket: "shadow-chase-18d1a.firebasestorage.app",
- messagingSenderId: "900927324268",
- appId: "1:900927324268:web:991e41229f77844ef5d849"
-});
-const onlineAuth = firebase.auth();
-const onlineDb = firebase.database();
-const onlineIdentity = onlineAuth.signInAnonymously().then(result => result.user.uid);
+firebase.initializeApp({apiKey:"AIzaSyC1EwuyPhYjU6iwj78Ih89NlgRJ3VnmFj8",authDomain:"shadow-chase-18d1a.firebaseapp.com",databaseURL:"https://shadow-chase-18d1a-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"shadow-chase-18d1a",storageBucket:"shadow-chase-18d1a.firebasestorage.app",messagingSenderId:"900927324268",appId:"1:900927324268:web:991e41229f77844ef5d849"});
+const onlineDb=firebase.database();
+const onlineIdentity=firebase.auth().signInAnonymously().then(r=>r.user.uid);
 </script>
 <script>
 (() => {
@@ -669,7 +758,13 @@ const onlineIdentity = onlineAuth.signInAnonymously().then(result => result.user
       particles.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, life: 1, decay: 0.02 + Math.random() * 0.022, r: 2.5 + Math.random() * 3.5, color });
     }
   }
-  function toScreen(nx, ny) { return { x: view.cx + nx * view.scale, y: view.cy + ny * view.scale }; }
+  // Desktop layout: spread node positions horizontally, never scale node shapes.
+  function boardHorizontalSpread() {
+    return window.innerWidth >= 900 && view.w / Math.max(1, view.h) > 1.35 ? 1.9 : 1;
+  }
+  function toScreen(nx, ny) {
+    return { x: view.cx + nx * boardHorizontalSpread() * view.scale, y: view.cy + ny * view.scale };
+  }
 
   // --- Setup UI ---
   function renderBoardCards() {
@@ -918,7 +1013,7 @@ const onlineIdentity = onlineAuth.signInAnonymously().then(result => result.user
   }
 
   // --- Game Init ---
-  function startNewGame(forcedFirstOrb = undefined) {
+  function startNewGame(forcedFirstOrb = undefined, itemSeed = undefined) {
     sfx.unlock(); sfx.confirm();
     const board = getBoard(selectedBoardId);
     // Start with ONLY 1 random item orb on board (not adjacent to either start)
@@ -926,6 +1021,21 @@ const onlineIdentity = onlineAuth.signInAnonymously().then(result => result.user
       .map(n => n.id)
       .filter(id => id !== board.chaserStart && id !== board.runnerStart);
     const firstOrb = forcedFirstOrb !== undefined ? forcedFirstOrb : farNodes[Math.floor(Math.random() * farNodes.length)];
+
+    // Choose two different initial items for each role. A shared seed keeps online clients in sync.
+    let itemRng = ((itemSeed === undefined ? Math.floor(Math.random() * 0xffffffff) : itemSeed) >>> 0) || 1;
+    const randomItem = () => {
+      itemRng ^= itemRng << 13; itemRng ^= itemRng >>> 17; itemRng ^= itemRng << 5;
+      return (itemRng >>> 0) / 4294967296;
+    };
+    const pickStartingItems = pool => {
+      const available = [...pool];
+      const first = available.splice(Math.floor(randomItem() * available.length), 1)[0];
+      const second = available.splice(Math.floor(randomItem() * available.length), 1)[0];
+      return [first, second];
+    };
+    const initialChaserItems = pickStartingItems(CHASER_POOL);
+    const initialRunnerItems = pickStartingItems(RUNNER_POOL);
 
     state = {
       board,
@@ -938,8 +1048,8 @@ const onlineIdentity = onlineAuth.signInAnonymously().then(result => result.user
       chaserPos: board.chaserStart,
       runnerPos: board.runnerStart,
       lastSeenRunner: board.runnerStart,
-      chaserItems: ['dash', 'block'],
-      runnerItems: ['smoke', 'decoy'],
+      chaserItems: initialChaserItems,
+      runnerItems: initialRunnerItems,
       // Masked decoy flag: keeps decoy visible in opponent's item bar until decoy ends so timing is hidden!
       decoyActiveMasked: false,
       blockades: [],
@@ -1067,117 +1177,97 @@ const onlineIdentity = onlineAuth.signInAnonymously().then(result => result.user
 
   // --- Event Listeners ---
   function closeOnlineChannel() {
-    if (roomChannel) { roomChannel.close(); roomChannel = null; }
-    onlineWaiting = false; pendingRemotePlan = null; pendingLocalPlan = null;
-    const st = $('onlineStatus'); if (st) st.classList.add('hidden');
+    if(roomChannel){const old=roomChannel;roomChannel=null;old.close();}
+    onlineWaiting=false;pendingRemotePlan=null;pendingLocalPlan=null;
+    $('onlineStatus').classList.add('hidden');
+    $('onlineRoomControls').classList.add('hidden');
+    $('onlineRoomSettings').classList.add('hidden');
+    $('btnOnlineBegin').disabled = true;
   }
-  function randomPassphrase() {
-    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    let out = '';
-    for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
-    return out;
+  function randomPassphrase(){
+    const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    return Array.from({length:8},()=>chars[Math.floor(Math.random()*chars.length)]).join('');
   }
-  async function openRoomChannel(key) {
+  async function openRoomChannel(key){
     closeOnlineChannel();
-    roomKey = key.trim().toUpperCase();
-    if (!/^[A-Z0-9]{4,24}$/.test(roomKey)) throw new Error('合言葉は英数字4～24文字にしてください');
-    const uid = await onlineIdentity;
-    const roomRef = onlineDb.ref('rooms/' + roomKey);
-    if (onlineRole === 'chaser') {
-      const result = await roomRef.transaction(current => {
-        if (current !== null) return;
-        return { host: uid, guest: '', createdAt: firebase.database.ServerValue.TIMESTAMP, messages: {} };
-      }, undefined, false);
-      if (!result.committed) throw new Error('この合言葉の部屋は既にあります。別の合言葉を使ってください');
-    } else {
-      const existingHost = (await roomRef.child('host').once('value')).val();
-      if (!existingHost || existingHost === uid) throw new Error('参加できる部屋がありません');
-      const result = await roomRef.child('guest').transaction(current => {
-        if (current && current !== uid) return;
-        return uid;
-      }, undefined, false);
-      if (!result.committed) throw new Error('部屋が満員です');
-      const host = (await roomRef.child('host').once('value')).val();
-      if (!host || host === uid) throw new Error('参加できる部屋がありません');
+    roomKey=key.trim().toUpperCase();
+    if(!/^[A-Z0-9-]{4,24}$/.test(roomKey))throw Error('合言葉は英数字4～24文字で入力してください');
+    const uid=await onlineIdentity;
+    const room=onlineDb.ref('rooms/'+roomKey);
+    const hostMode=onlineRole==='chaser';
+    if(hostMode){
+      const tx=await room.transaction(v=>v===null?{host:uid,guest:'',createdAt:firebase.database.ServerValue.TIMESTAMP}:undefined,undefined,false);
+      if(!tx.committed)throw Error('この合言葉は使用中です。前の部屋を退出するか別の合言葉を選んでください');
+    }else{
+      const host=(await room.child('host').once('value')).val();
+      if(!host||host===uid)throw Error('参加できる部屋がありません');
+      const tx=await room.child('guest').transaction(v=>(!v||v===uid)?uid:undefined,undefined,false);
+      if(!tx.committed)throw Error('この部屋は満員です');
     }
-    let active = true;
-    let epoch = null;
-    let myCommit = null, otherCommit = null, myReveal = null;
-    const sentReveals = new Set();
-    const myRole = onlineRole;
-    const messageRef = roomRef.child('messages');
-    const sendRaw = async (message) => {
-      if (!active) return;
-      await messageRef.push({ ...message, sender: uid, timestamp: firebase.database.ServerValue.TIMESTAMP });
+    const presence=hostMode?room:room.child('guest');
+    try{await presence.onDisconnect().remove();}catch(e){console.warn('切断処理の設定失敗',e);}
+    let active=true,epoch=null,ownCommit=null,otherCommit=null,ownPlan=null;
+    const revealed=new Set();
+    const messages=room.child('messages');
+    const raw=async m=>{if(active)await messages.push({...m,sender:uid,ts:firebase.database.ServerValue.TIMESTAMP});};
+    const digest=async(plan,salt)=>{
+      const data=new TextEncoder().encode(JSON.stringify(plan)+':'+salt);
+      const hash=await crypto.subtle.digest('SHA-256',data);
+      return Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('');
     };
-    const hashPlan = async (plan, salt) => {
-      const bytes = new TextEncoder().encode(JSON.stringify(plan) + ':' + salt);
-      const digest = await crypto.subtle.digest('SHA-256', bytes);
-      return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2,'0')).join('');
+    const reveal=async()=>{
+      if(!ownCommit||!otherCommit||!ownPlan||ownCommit.turn!==otherCommit.turn||ownCommit.epoch!==otherCommit.epoch)return;
+      const tag=epoch+':'+ownCommit.turn;
+      if(revealed.has(tag))return;
+      revealed.add(tag);
+      await raw({type:'REVEAL',epoch,turn:ownCommit.turn,plan:ownPlan.plan,salt:ownPlan.salt});
     };
-    const maybeReveal = async () => {
-      if (!myCommit || !otherCommit || !myReveal || myCommit.turn !== otherCommit.turn || myCommit.epoch !== otherCommit.epoch) return;
-      const tag = myCommit.epoch + ':' + myCommit.turn;
-      if (sentReveals.has(tag)) return;
-      sentReveals.add(tag);
-      await sendRaw({type:'REVEAL', epoch: myCommit.epoch, turn: myCommit.turn, plan: myReveal.plan, salt: myReveal.salt});
+    const received=async snap=>{
+      const m=snap.val();
+      if(!active||!m||m.sender===uid)return;
+      try{
+        if(m.type==='START'||m.type==='RESTART'){
+          epoch=m.epoch;ownCommit=otherCommit=ownPlan=null;handleRoomMessage(m);
+        }else if(m.type==='JOIN'&&hostMode){handleRoomMessage(m);}
+        else if(m.type==='COMMIT'&&m.epoch===epoch){otherCommit=m;await reveal();}
+        else if(m.type==='REVEAL'&&m.epoch===epoch&&otherCommit&&m.turn===otherCommit.turn){
+          if(await digest(m.plan,m.salt)!==otherCommit.hash){showToast('相手の行動検証に失敗しました',5000);return;}
+          handleRoomMessage({type:'PLAN',plan:m.plan,turn:m.turn});
+        }else if(m.type==='LEAVE')handleRoomMessage(m);
+      }catch(e){console.error(e);showToast('通信処理エラー: '+e.message,5000);}
     };
-    const callback = async snapshot => {
-      const msg = snapshot.val();
-      if (!active || !msg || msg.sender === uid) return;
-      if (msg.type === 'START' || msg.type === 'RESTART') {
-        epoch = msg.epoch;
-        myCommit = otherCommit = myReveal = null;
-        handleRoomMessage(msg);
-      } else if (msg.type === 'JOIN' && myRole === 'chaser') {
-        handleRoomMessage(msg);
-      } else if (msg.type === 'COMMIT' && msg.epoch === epoch) {
-        otherCommit = msg;
-        await maybeReveal();
-      } else if (msg.type === 'REVEAL' && msg.epoch === epoch && otherCommit && msg.turn === otherCommit.turn) {
-        if (await hashPlan(msg.plan, msg.salt) !== otherCommit.hash) { showToast('相手の行動データが一致しません', 5000); return; }
-        handleRoomMessage({type:'PLAN', plan:msg.plan});
-      } else if (msg.type === 'LEAVE') {
-        handleRoomMessage(msg);
-      }
-    };
-    messageRef.on('child_added', callback, err => showToast('通信エラー: ' + err.message, 6000));
-    roomChannel = {
-      async postMessage(msg) {
-        try {
-          if (msg.type === 'START' || msg.type === 'RESTART') {
-            epoch = crypto.randomUUID();
-            myCommit = otherCommit = myReveal = null;
-            await sendRaw({...msg, epoch});
-          } else if (msg.type === 'PLAN') {
-            const salt = crypto.randomUUID();
-            const turn = state.turn;
-            myReveal = {plan: msg.plan, salt};
-            myCommit = {type:'COMMIT', epoch, turn, hash:await hashPlan(msg.plan,salt)};
-            await sendRaw(myCommit);
-            await maybeReveal();
-          } else await sendRaw(msg);
-        } catch(e) { showToast('送信失敗: ' + e.message, 6000); }
+    messages.on('child_added',received,e=>showToast('受信エラー: '+e.message,6000));
+    roomChannel={
+      async postMessage(m){
+        try{
+          if(m.type==='START'||m.type==='RESTART'){
+            epoch=crypto.randomUUID();ownCommit=otherCommit=ownPlan=null;
+            await raw({...m,epoch});
+          }else if(m.type==='PLAN'){
+            const salt=crypto.randomUUID();
+            ownPlan={plan:m.plan,salt};
+            ownCommit={type:'COMMIT',epoch,turn:state.turn,hash:await digest(m.plan,salt)};
+            await raw(ownCommit);await reveal();
+          }else await raw(m);
+        }catch(e){console.error(e);showToast('送信エラー: '+e.message,6000);}
       },
-      close() { active = false; messageRef.off('child_added',callback); }
+      async close(){
+        active=false;messages.off('child_added',received);
+        try{await presence.onDisconnect().cancel();await presence.remove();}
+        catch(e){console.error('退出時の削除失敗',e);}
+      }
     };
     return true;
   }
   function handleRoomMessage(msg) {
     if (!msg || !msg.type) return;
-    if (msg.type === 'JOIN' && onlineRole === 'chaser' && !state && roomChannel) {
-      // Host starts match and sends initial state config
-      const bId = $('onlineBoardSelect').value;
-      const mTurns = Number($('onlineTurnSelect').value);
-      const board = getBoard(bId);
-      const farNodes = board.nodes.map(n => n.id).filter(id => id !== board.chaserStart && id !== board.runnerStart);
-      const firstOrb = farNodes[Math.floor(Math.random() * farNodes.length)];
-      const seed = { bId, mTurns, firstOrb };
-      roomChannel.postMessage({ type: 'START', seed });
-      startOnlineGame('chaser', seed);
+    if (msg.type === 'JOIN' && onlineRole === 'chaser' && !state) {
+      $('btnOnlineBegin').disabled = false;
+      $('onlineRoomHelp').textContent = '相手が入室しました。設定を選んで開始してください。';
+      $('onlineStatusText').textContent = `合言葉「${roomKey}」・2人接続中`;
     } else if (msg.type === 'START' && onlineRole === 'runner') {
       startOnlineGame('runner', msg.seed);
-    } else if (msg.type === 'PLAN' && state && gameMode === 'online') {
+    } else if (msg.type === 'PLAN' && state && gameMode === 'online' && msg.turn === state.turn && state.phase !== 'resolving' && state.phase !== 'gameover') {
       pendingRemotePlan = msg.plan;
       tryExecuteOnlineTurn();
     } else if (msg.type === 'RESTART' && gameMode === 'online') {
@@ -1196,7 +1286,7 @@ const onlineIdentity = onlineAuth.signInAnonymously().then(result => result.user
     pendingRemotePlan = null;
     pendingLocalPlan = null;
     onlineScreen.classList.add('hidden');
-    startNewGame(seed.firstOrb);
+    startNewGame(seed.firstOrb, seed.itemSeed);
     $('hudBoardName').textContent = `${getBoard(seed.bId).name} · ${roomKey}`;
   }
   function tryExecuteOnlineTurn() {
@@ -1247,9 +1337,14 @@ const onlineIdentity = onlineAuth.signInAnonymously().then(result => result.user
     if (!key) { $('roomPassInput').focus(); return; }
     onlineRole = 'chaser';
     state = null;
-    try { await openRoomChannel(key); } catch(e) { showToast(e.message, 6000); return; }
+    try{await openRoomChannel(key);}catch(e){showToast(e.message,6000);return;}
     $('onlineStatus').classList.remove('hidden');
     $('onlineStatusText').textContent = `合言葉「${key}」で待機中…`;
+    $('onlineRoomControls').classList.remove('hidden');
+    $('onlineRoomSettings').classList.remove('hidden');
+    $('btnOnlineBegin').classList.remove('hidden');
+    $('btnOnlineBegin').disabled = true;
+    $('onlineRoomHelp').textContent = '相手が入室したら、設定を決めて開始できます。';
   });
   $('btnJoinRoom').addEventListener('click', async () => {
     sfx.unlock(); sfx.confirm();
@@ -1257,10 +1352,26 @@ const onlineIdentity = onlineAuth.signInAnonymously().then(result => result.user
     if (!key) { $('roomPassInput').focus(); return; }
     onlineRole = 'runner';
     state = null;
-    try { await openRoomChannel(key); } catch(e) { showToast(e.message, 6000); return; }
+    try{await openRoomChannel(key);}catch(e){showToast(e.message,6000);return;}
     $('onlineStatus').classList.remove('hidden');
     $('onlineStatusText').textContent = `合言葉「${key}」に接続中…`;
+    $('onlineRoomControls').classList.remove('hidden');
+    $('onlineRoomSettings').classList.add('hidden');
+    $('btnOnlineBegin').classList.add('hidden');
+    $('onlineRoomHelp').textContent = '入室しました。ホストが設定を決めるまでお待ちください。';
     roomChannel.postMessage({ type: 'JOIN' });
+  });
+  $('btnOnlineBegin').addEventListener('click', () => {
+    if (onlineRole !== 'chaser' || !roomChannel || state || $('btnOnlineBegin').disabled) return;
+    const bId = $('onlineBoardSelect').value;
+    const mTurns = Number($('onlineTurnSelect').value);
+    const board = getBoard(bId);
+    const farNodes = board.nodes.map(n => n.id).filter(id => id !== board.chaserStart && id !== board.runnerStart);
+    const firstOrb = farNodes[Math.floor(Math.random() * farNodes.length)];
+    const seed = { bId, mTurns, firstOrb, itemSeed: Math.floor(Math.random() * 0xffffffff) };
+    $('btnOnlineBegin').disabled = true;
+    roomChannel.postMessage({ type:'START', seed });
+    startOnlineGame('chaser', seed);
   });
   $('btnLeaveRoom').addEventListener('click', () => {
     sfx.click();
@@ -1277,7 +1388,7 @@ const onlineIdentity = onlineAuth.signInAnonymously().then(result => result.user
       const board = getBoard(selectedBoardId);
       const farNodes = board.nodes.map(n => n.id).filter(id => id !== board.chaserStart && id !== board.runnerStart);
       const firstOrb = farNodes[Math.floor(Math.random() * farNodes.length)];
-      const seed = { bId: selectedBoardId, mTurns: maxTurnsSetting, firstOrb };
+      const seed = { bId: selectedBoardId, mTurns: maxTurnsSetting, firstOrb, itemSeed: Math.floor(Math.random() * 0xffffffff) };
       roomChannel.postMessage({ type: 'RESTART', seed });
       startOnlineGame(onlineRole, seed);
     } else {
@@ -1698,8 +1809,8 @@ const onlineIdentity = onlineAuth.signInAnonymously().then(result => result.user
   // --- Canvas Sizing & Render ---
   function resizeCanvas() {
     const rect = canvasWrap.getBoundingClientRect();
-    const w = Math.max(260, Math.floor(rect.width));
-    const h = Math.max(240, Math.floor(rect.height));
+    const w = Math.max(1, Math.floor(rect.width));
+    const h = Math.max(1, Math.floor(rect.height));
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     boardCanvas.width = Math.round(w * dpr);
     boardCanvas.height = Math.round(h * dpr);
@@ -1708,7 +1819,7 @@ const onlineIdentity = onlineAuth.signInAnonymously().then(result => result.user
     view.w = w; view.h = h; view.dpr = dpr;
     view.cx = w / 2; view.cy = h / 2;
     const nodes = (state && state.board && state.board.nodes) ? state.board.nodes : [];
-    const maxNX = nodes.length ? Math.max(...nodes.map(n => Math.abs(n.x))) : 0.82;
+    const maxNX = (nodes.length ? Math.max(...nodes.map(n => Math.abs(n.x))) : 0.82) * boardHorizontalSpread();
     const maxNY = nodes.length ? Math.max(...nodes.map(n => Math.abs(n.y))) : 0.80;
     const padX = Math.max(28, w * 0.085);
     const padY = Math.max(30, h * 0.095);
@@ -1735,7 +1846,7 @@ const onlineIdentity = onlineAuth.signInAnonymously().then(result => result.user
       ctx.fillStyle = 'rgba(12, 74, 110, 0.16)'; ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)'; ctx.lineWidth = 2;
       for (const isl of b.islands) {
         const p = toScreen(isl.cx, isl.cy);
-        ctx.beginPath(); ctx.ellipse(p.x, p.y, isl.rx * view.scale, isl.ry * view.scale, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(p.x, p.y, isl.rx * view.scale * boardHorizontalSpread(), isl.ry * view.scale, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       }
       ctx.restore();
     }
@@ -1919,7 +2030,7 @@ const onlineIdentity = onlineAuth.signInAnonymously().then(result => result.user
 
     const isCatchReplay = !!(anim && anim.mode === 'catch_replay');
     if (anim) {
-      const t = Math.min(1, (now - anim.start) / anim.duration);
+      const t = Math.max(0, Math.min(1, (now - anim.start) / Math.max(1, anim.duration)));
       // Smooth slow-motion curve during catch replay
       const u = isCatchReplay ? Math.min(1, t * 1.15) : t;
       const samplePath = (path, progress) => {
@@ -1997,7 +2108,7 @@ const onlineIdentity = onlineAuth.signInAnonymously().then(result => result.user
     } else if (decoyActive && !(isPlayerChaser() && smokeHidesNow)) {
       let dp = toScreen(b.nodes[state.decoyNode].x, b.nodes[state.decoyNode].y);
       if (anim && anim.decoyFrom !== null && anim.decoyTo !== null) {
-        const t = Math.min(1, (now - anim.start) / anim.duration);
+        const t = Math.max(0, Math.min(1, (now - anim.start) / Math.max(1, anim.duration)));
         const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
         const df = toScreen(b.nodes[anim.decoyFrom].x, b.nodes[anim.decoyFrom].y);
         const dt = toScreen(b.nodes[anim.decoyTo].x, b.nodes[anim.decoyTo].y);
@@ -2098,13 +2209,36 @@ const onlineIdentity = onlineAuth.signInAnonymously().then(result => result.user
 
   function startLoop() {
     stopLoop();
-    const tick = now => { if (state) drawBoard(now); rafId = requestAnimationFrame(tick); };
+    const tick = now => {
+      try { if (state) drawBoard(now); }
+      catch (err) {
+        console.error('Battle render error:', err);
+        anim = null;
+        if (state && (state.phase === 'resolving' || state.phase === 'catch_replay')) {
+          // Do not strand controls in a transient animation state.
+          state.phase = 'plan';
+          state.selMove = null; state.selPath = []; state.selItemIdx = null; state.selTarget = null;
+          updateUI();
+          showToast('描画エラーから復帰しました。行動を選び直してください', 4500);
+        }
+      } finally { rafId = requestAnimationFrame(tick); }
+    };
     rafId = requestAnimationFrame(tick);
   }
   function stopLoop() {
     if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
   }
 
+  const opponentSource = $('cpuItemBar');
+  const opponentTarget = $('desktopOpponent');
+  const boardOpponentTarget = $('boardOpponent');
+  function syncOpponentItems() {
+    if (!opponentTarget) return;
+    opponentTarget.innerHTML = '<div class="opponent-items">' + opponentSource.innerHTML + '</div>';
+    if (boardOpponentTarget) boardOpponentTarget.innerHTML = '<div class="opponent-items">' + opponentSource.innerHTML + '</div>';
+  }
+  new MutationObserver(syncOpponentItems).observe(opponentSource, {childList:true,subtree:true,characterData:true,attributes:true});
+  syncOpponentItems();
   renderBoardCards();
 })();
 </script>
