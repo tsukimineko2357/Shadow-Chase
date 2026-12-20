@@ -454,7 +454,7 @@
             <li><strong>ダッシュ</strong>：経路（1マス目→2マス目）を選んで2マス移動可能。途中のマスや通路でも確保判定がある。</li>
             <li><strong>封鎖</strong>：指定した空きマスを2ターン通行止めにする。</li>
             <li><strong>罠設置</strong>：相手に見えない罠を2ターン設置。踏んだ逃走者は次ターン移動不可。</li>
-            <li><strong>ソナー</strong>：煙玉を無視して逃走者の位置を暴く。</li>
+            <li><strong>ワープ</strong>：逃走者から距離2以上離れた任意の空きマスへ瞬間移動。</li>
           </ul>
         </section>
         <section>
@@ -564,7 +564,7 @@ const onlineIdentity=firebase.auth().signInAnonymously().then(r=>r.user.uid);
     decoy: { id: 'decoy', name: 'デコイ',   iconKey: 'decoy', needsTarget: true, targetType: 'decoy' },
     warp:  { id: 'warp',  name: 'ワープ',   iconKey: 'warp',  needsTarget: true, targetType: 'warp' },
   };
-  const CHASER_POOL = ['dash', 'block', 'trap', 'sonar'];
+  const CHASER_POOL = ['dash', 'block', 'trap', 'warp'];
   const RUNNER_POOL = ['smoke', 'decoy', 'dash', 'warp'];
 
   // --- Boards ---
@@ -988,11 +988,14 @@ const onlineIdentity=firebase.auth().signInAnonymously().then(r=>r.user.uid);
 
       let itemIdx = null, itemId = null, targetNode = null, maxSteps = 1;
       const distNow = bfsDist(curPos, perceivedPos);
-      const sonarI = items.indexOf('sonar'), dashI = items.indexOf('dash');
+      const warpI = items.indexOf('warp'), dashI = items.indexOf('dash');
       const blockI = items.indexOf('block'), trapI = items.indexOf('trap');
 
-      if (runnerHidden && sonarI >= 0 && Math.random() < (hard ? 0.85 : 0.5)) {
-        itemIdx = sonarI; itemId = 'sonar';
+      if (!runnerHidden && distNow >= 4 && warpI >= 0 && Math.random() < (hard ? 0.65 : 0.4)) {
+        const wts = [...getWarpTargets(curPos, perceivedPos)].sort((a, b) => bfsDist(a, perceivedPos) - bfsDist(b, perceivedPos));
+        if (wts.length) {
+          itemIdx = warpI; itemId = 'warp'; targetNode = wts[0];
+        }
       } else if (!runnerHidden && distNow <= 3 && dashI >= 0 && Math.random() < (hard ? 0.65 : 0.4)) {
         itemIdx = dashI; itemId = 'dash'; maxSteps = 2;
       } else if (!runnerHidden && distNow <= 3 && blockI >= 0 && Math.random() < (hard ? 0.5 : 0.25)) {
@@ -1028,6 +1031,9 @@ const onlineIdentity=firebase.auth().signInAnonymously().then(r=>r.user.uid);
         if (hard) expected += getNodeMobility(mv) * 0.2;
         expected += Math.random() * noise;
         if (expected > bestScore) { bestScore = expected; bestMove = mv; }
+      }
+      if (itemId === 'warp' && targetNode !== null) {
+        return { dest: targetNode, path: [curPos, targetNode], itemIdx, itemId, targetNode };
       }
       const chosenPath = itemId === 'dash' ? getShortestPath(curPos, bestMove) : (bestMove === curPos ? [curPos] : [curPos, bestMove]);
       return { dest: bestMove, path: chosenPath, itemIdx, itemId, targetNode };
@@ -1236,7 +1242,7 @@ const onlineIdentity=firebase.auth().signInAnonymously().then(r=>r.user.uid);
         } else {
           state.selItemIdx = idx; state.selTarget = null;
           state.selMove = null; state.selPath = [];
-          if (def.id === 'warp') { state.selMove = state.runnerPos; state.selPath = [state.runnerPos]; }
+          if (def.id === 'warp') { state.selMove = myPos(); state.selPath = [myPos()]; }
           else if (def.id === 'dash') { state.selPath = [myPos()]; }
         }
         if (!isChaser && state.runnerStunTurns > 0) {
@@ -1681,7 +1687,7 @@ const onlineIdentity=firebase.auth().signInAnonymously().then(r=>r.user.uid);
     const item = selectedItemDef();
 
     if (item && item.needsTarget && state.selTarget === null) {
-      const valid = item.targetType === 'warp' ? getWarpTargets(state.runnerPos, state.chaserPos) : (item.targetType === 'decoy' ? getDecoyTargets(state.runnerPos) : getEmptyTargetNodes());
+      const valid = item.targetType === 'warp' ? (isChaser ? getWarpTargets(state.chaserPos, state.runnerPos) : getWarpTargets(state.runnerPos, state.chaserPos)) : (item.targetType === 'decoy' ? getDecoyTargets(state.runnerPos) : getEmptyTargetNodes());
       if (valid.has(nid)) {
         sfx.select(); state.selTarget = nid;
         if (item.targetType === 'warp') state.selMove = nid;
@@ -1757,9 +1763,9 @@ const onlineIdentity=firebase.auth().signInAnonymously().then(r=>r.user.uid);
       } else if (cp.itemId === 'trap' && cp.targetNode !== null) {
         state.traps.push({ node: cp.targetNode, turnsLeft: 2 });
         if (isPlayerChaser()) events.push('罠設置');
-      } else if (cp.itemId === 'sonar') {
-        state.sonarTurns = 2;
-        events.push('ソナー');
+      } else if (cp.itemId === 'warp' && cp.targetNode !== null) {
+        chaserTo = cp.targetNode;
+        events.push('ワープ');
       }
     }
 
@@ -1810,6 +1816,7 @@ const onlineIdentity=firebase.auth().signInAnonymously().then(r=>r.user.uid);
     };
 
     const runnerUsedWarp = rp.itemId === 'warp' && rp.targetNode !== null;
+    const chaserUsedWarp = cp.itemId === 'warp' && cp.targetNode !== null;
     const chaserPath = sanitizePath(cp.path, chaserFrom, chaserTo);
     const runnerPath = sanitizePath(rp.path, runnerFrom, runnerTo);
     chaserTo = chaserPath[chaserPath.length - 1];
@@ -1818,12 +1825,12 @@ const onlineIdentity=firebase.auth().signInAnonymously().then(r=>r.user.uid);
     sfx.step();
     const maxLen = Math.max(chaserPath.length, runnerPath.length);
     const animDur = maxLen >= 3 ? 850 : 600;
-    anim = { start: performance.now(), duration: animDur, chaserFrom, chaserTo, chaserPath, runnerFrom, runnerTo, runnerPath, decoyFrom: usedDecoyThisTurn ? runnerFrom : null, decoyTo: usedDecoyThisTurn ? state.decoyNode : null, events, runnerUsedSmoke, runnerUsedWarp };
+    anim = { start: performance.now(), duration: animDur, chaserFrom, chaserTo, chaserPath, runnerFrom, runnerTo, runnerPath, decoyFrom: usedDecoyThisTurn ? runnerFrom : null, decoyTo: usedDecoyThisTurn ? state.decoyNode : null, events, runnerUsedSmoke, runnerUsedWarp, chaserUsedWarp };
   }
 
   function finishResolution() {
     if (!anim) return;
-    const { chaserPath, runnerPath, decoyFrom, decoyTo, events, runnerUsedSmoke, runnerUsedWarp } = anim;
+    const { chaserPath, runnerPath, decoyFrom, decoyTo, events, runnerUsedSmoke, runnerUsedWarp, chaserUsedWarp } = anim;
     anim = null;
 
     // Pad paths to 2 sub-steps: [s0, s1, s2]
@@ -1854,7 +1861,7 @@ const onlineIdentity=firebase.auth().signInAnonymously().then(r=>r.user.uid);
       const cPrev = cp[k - 1], cCur = cp[k];
       const rPrev = rp[k - 1], rCur = rp[k];
       if (cCur === rCur) { caughtAt = rCur; break; }
-      const sameCorridorSwap = !runnerUsedWarp && (cPrev === rCur && rPrev === cCur)
+      const sameCorridorSwap = !runnerUsedWarp && !chaserUsedWarp && (cPrev === rCur && rPrev === cCur)
         && getNeighbors(cPrev).includes(cCur)
         && getNeighbors(rPrev).includes(rCur);
       if (sameCorridorSwap) { caughtAt = rCur; break; }
@@ -2082,7 +2089,7 @@ const onlineIdentity=firebase.auth().signInAnonymously().then(r=>r.user.uid);
       }
     }
     const targetable = (planning && item && item.needsTarget && state.selTarget === null)
-      ? (item.targetType === 'warp' ? getWarpTargets(state.runnerPos, state.chaserPos) : (item.targetType === 'decoy' ? getDecoyTargets(state.runnerPos) : getEmptyTargetNodes()))
+      ? (item.targetType === 'warp' ? (isPlayerChaser() ? getWarpTargets(state.chaserPos, state.runnerPos) : getWarpTargets(state.runnerPos, state.chaserPos)) : (item.targetType === 'decoy' ? getDecoyTargets(state.runnerPos) : getEmptyTargetNodes()))
       : new Set();
 
     const nodeR = Math.max(15, Math.min(28, view.scale * 0.105));
