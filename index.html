@@ -863,7 +863,11 @@ const onlineIdentity=firebase.auth().signInAnonymously().then(r=>r.user.uid);
     const out = new Set();
     for (const n of state.board.nodes) {
       if (n.id === runnerPos || isBlocked(n.id)) continue;
-      if (bfsDist(n.id, chaserPos, true) >= 2) out.add(n.id);
+      // Undirected physical adjacency matters even on one-way rail edges.
+      const physicallyAdjacent = state.board.edges.some(e =>
+        (e.from === n.id && e.to === chaserPos) ||
+        (e.to === n.id && e.from === chaserPos));
+      if (n.id !== chaserPos && !physicallyAdjacent) out.add(n.id);
     }
     return out;
   }
@@ -1452,6 +1456,8 @@ const onlineIdentity=firebase.auth().signInAnonymously().then(r=>r.user.uid);
           if(m.type==='START'||m.type==='RESTART'){
             epoch=crypto.randomUUID();ownCommit=otherCommit=ownPlan=null;
             await raw({...m,epoch});
+          }else if(m.type==='STATE_SYNC'){
+            await raw({...m,epoch});
           }else if(m.type==='PLAN'){
             const normPlan=normalizePlan(m.plan);
             const salt=crypto.randomUUID();
@@ -1536,6 +1542,7 @@ const onlineIdentity=firebase.auth().signInAnonymously().then(r=>r.user.uid);
     onlineScreen.classList.add('hidden');
     onlineSetupScreen.classList.add('hidden');
     startNewGame(seed.firstOrb, seed.itemSeed);
+    if (isRoomHost) publishHostSnapshot();
     $('hudBoardName').textContent = `${getBoard(seed.bId).name} · ${roomKey}`;
   }
   function tryExecuteOnlineTurn() {
@@ -1901,7 +1908,7 @@ const onlineIdentity=firebase.auth().signInAnonymously().then(r=>r.user.uid);
       } else if (cp.itemId === 'trap' && cp.targetNode !== null) {
         state.traps.push({ node: cp.targetNode, turnsLeft: 2 });
         if (isPlayerChaser()) events.push('罠設置');
-      } else if (cp.itemId === 'warp' && cp.targetNode !== null) {
+      } else if (cp.itemId === 'warp' && cp.targetNode !== null && getWarpTargets(chaserFrom, runnerFrom).has(cp.targetNode)) {
         chaserTo = cp.targetNode;
         events.push('ワープ');
       }
@@ -1934,7 +1941,7 @@ const onlineIdentity=firebase.auth().signInAnonymously().then(r=>r.user.uid);
             usedDecoyThisTurn = true;
           }
         }
-      } else if (rp.itemId === 'warp' && rp.targetNode !== null) {
+      } else if (rp.itemId === 'warp' && rp.targetNode !== null && getWarpTargets(runnerFrom, chaserFrom).has(rp.targetNode)) {
         runnerTo = rp.targetNode;
         events.push('ワープ');
       }
@@ -2503,7 +2510,7 @@ const onlineIdentity=firebase.auth().signInAnonymously().then(r=>r.user.uid);
       ctx.fillStyle = '#4ade80'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
       ctx.fillText('FAKE', dp.x, dp.y - nodeR * 1.38);
       ctx.restore();
-    } else if (decoyActive && !(isPlayerChaser() && smokeHidesNow)) {
+    } else if (decoyActive && isPlayerChaser() && !smokeHidesNow) {
       let dp = nodeToScreen(b.nodes[state.decoyNode]);
       if (anim && anim.decoyFrom !== null && anim.decoyTo !== null) {
         const t = Math.max(0, Math.min(1, (now - anim.start) / Math.max(1, anim.duration)));
