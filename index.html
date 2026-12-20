@@ -1226,7 +1226,7 @@ const onlineIdentity=firebase.auth().signInAnonymously().then(r=>r.user.uid);
       playerRole: playerRoleSetting,
       cpuDiff: cpuDiffSetting,
       turn: 1,
-      rngState: (typeof forcedFirstOrb === 'number' ? (forcedFirstOrb + 1) * 2654435761 : Date.now()) >>> 0,
+      rngState: (itemSeed !== undefined ? ((itemSeed >>> 0) || 1) : (Date.now() >>> 0)),
       maxTurns: maxTurnsSetting,
       phase: 'plan',
       chaserPos: board.chaserStart,
@@ -1869,7 +1869,8 @@ const onlineIdentity=firebase.auth().signInAnonymously().then(r=>r.user.uid);
     const events = [];
 
     if (cp.itemIdx !== null && cp.itemIdx !== undefined) {
-      state.chaserItems.splice(cp.itemIdx, 1);
+      const ci = state.chaserItems[cp.itemIdx] === cp.itemId ? cp.itemIdx : state.chaserItems.indexOf(cp.itemId);
+      if (ci >= 0) state.chaserItems.splice(ci, 1);
       if (cp.itemId === 'block' && cp.targetNode !== null) {
         state.blockades.push({ node: cp.targetNode, turnsLeft: 2 });
         events.push('封鎖');
@@ -1887,7 +1888,8 @@ const onlineIdentity=firebase.auth().signInAnonymously().then(r=>r.user.uid);
     let runnerUsedSmoke = false;
     let usedDecoyThisTurn = false;
     if (rp.itemIdx !== null && rp.itemIdx !== undefined) {
-      state.runnerItems.splice(rp.itemIdx, 1);
+      const ri = state.runnerItems[rp.itemIdx] === rp.itemId ? rp.itemIdx : state.runnerItems.indexOf(rp.itemId);
+      if (ri >= 0) state.runnerItems.splice(ri, 1);
       if (rp.itemId === 'smoke') {
         runnerUsedSmoke = true;
         events.push('煙玉');
@@ -1905,7 +1907,7 @@ const onlineIdentity=firebase.auth().signInAnonymously().then(r=>r.user.uid);
           const fallbackCands = [runnerFrom].filter(id => id !== runnerTo);
           const pool = decoyCands.length ? decoyCands : fallbackCands;
           if (pool.length) {
-            state.decoyNode = pool[Math.floor(Math.random() * pool.length)];
+            state.decoyNode = pool[Math.floor(nextRand() * pool.length)];
             state.decoyActiveMasked = true;
             usedDecoyThisTurn = true;
           }
