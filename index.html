@@ -1441,7 +1441,8 @@ const onlineIdentity=firebase.auth().signInAnonymously().then(r=>r.user.uid);
           const normPlan=normalizePlan(m.plan);
           if(await digest(normPlan,m.salt)!==otherCommit.hash){showToast('相手の行動検証に失敗しました',5000);return;}
           handleRoomMessage({type:'PLAN',plan:normPlan,turn:m.turn});
-        }else if(m.type==='LEAVE')handleRoomMessage(m);
+        }else if(m.type==='STATE_SYNC'&&!hostMode&&m.epoch===epoch){handleRoomMessage(m);}
+        else if(m.type==='LEAVE')handleRoomMessage(m);
       }catch(e){console.error(e);showToast('通信処理エラー: '+e.message,5000);}
     };
     messages.on('child_added',received,e=>showToast('受信エラー: '+e.message,6000));
@@ -1488,6 +1489,8 @@ const onlineIdentity=firebase.auth().signInAnonymously().then(r=>r.user.uid);
       onlineHostRole = hr;
       const guestRole = hr === 'chaser' ? 'runner' : 'chaser';
       startOnlineGame(guestRole, msg.seed);
+    } else if (msg.type === 'STATE_SYNC' && !isRoomHost) {
+      applyHostSnapshot(msg.snapshot);
     } else if (msg.type === 'PLAN' && state && gameMode === 'online' && msg.turn === state.turn && state.phase !== 'resolving' && state.phase !== 'gameover') {
       pendingRemotePlan = msg.plan;
       tryExecuteOnlineTurn();
@@ -1502,6 +1505,24 @@ const onlineIdentity=firebase.auth().signInAnonymously().then(r=>r.user.uid);
       }
     }
   }
+  let pendingHostSnapshot = null;
+  function makeHostSnapshot() {
+    const fields = ['turn','chaserPos','runnerPos','lastSeenRunner','chaserItems','runnerItems','itemOrbs','rngState','smokeTurns','sonarTurns','runnerStunTurns','decoyNode','decoyActiveMasked','blockades','traps'];
+    const result = { boardId: selectedBoardId };
+    for (const key of fields) result[key] = JSON.parse(JSON.stringify(state[key]));
+    return result;
+  }
+  function applyHostSnapshot(snap) {
+    if (!snap || !state || gameMode !== 'online' || isRoomHost || snap.boardId !== selectedBoardId || !Number.isInteger(snap.turn) || snap.turn < state.turn) return;
+    if (state.phase === 'resolving' || state.phase === 'catch_replay' || snap.turn > state.turn) { pendingHostSnapshot = snap; return; }
+    for (const key of ['chaserPos','runnerPos','lastSeenRunner','chaserItems','runnerItems','itemOrbs','rngState','smokeTurns','sonarTurns','runnerStunTurns','decoyNode','decoyActiveMasked','blockades','traps']) {
+      if (Object.prototype.hasOwnProperty.call(snap,key)) state[key] = JSON.parse(JSON.stringify(snap[key]));
+    }
+    updateUI();
+  }
+  function publishHostSnapshot() {
+    if (gameMode === 'online' && isRoomHost && roomChannel && state) roomChannel.postMessage({type:'STATE_SYNC',snapshot:makeHostSnapshot()});
+  }
   function startOnlineGame(role, seed) {
     gameMode = 'online';
     onlineRole = role;
@@ -1509,6 +1530,7 @@ const onlineIdentity=firebase.auth().signInAnonymously().then(r=>r.user.uid);
     playerRoleSetting = role;
     maxTurnsSetting = seed.mTurns;
     onlineWaiting = false;
+    pendingHostSnapshot = null;
     pendingRemotePlan = null;
     pendingLocalPlan = null;
     onlineScreen.classList.add('hidden');
@@ -2102,6 +2124,8 @@ const onlineIdentity=firebase.auth().signInAnonymously().then(r=>r.user.uid);
     state.selMove = null; state.selPath = []; state.selItemIdx = null; state.selTarget = null;
     if (!isPlayerChaser() && state.runnerStunTurns > 0) { state.selMove = state.runnerPos; state.selPath = [state.runnerPos]; }
     updateUI();
+    publishHostSnapshot();
+    if (pendingHostSnapshot) { const snap = pendingHostSnapshot; pendingHostSnapshot = null; applyHostSnapshot(snap); }
   }
 
   function showGameOver() {
