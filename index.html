@@ -298,6 +298,23 @@
     </div>
   </div>
 
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-database-compat.js"></script>
+<script>
+firebase.initializeApp({
+ apiKey: "AIzaSyC1EwuyPhYjU6iwj78Ih89NlgRJ3VnmFj8",
+ authDomain: "shadow-chase-18d1a.firebaseapp.com",
+ databaseURL: "https://shadow-chase-18d1a-default-rtdb.asia-southeast1.firebasedatabase.app",
+ projectId: "shadow-chase-18d1a",
+ storageBucket: "shadow-chase-18d1a.firebasestorage.app",
+ messagingSenderId: "900927324268",
+ appId: "1:900927324268:web:991e41229f77844ef5d849"
+});
+const onlineAuth = firebase.auth();
+const onlineDb = firebase.database();
+const onlineIdentity = onlineAuth.signInAnonymously().then(result => result.user.uid);
+</script>
 <script>
 (() => {
   'use strict';
@@ -1050,7 +1067,7 @@
 
   // --- Event Listeners ---
   function closeOnlineChannel() {
-    if (roomChannel) { try { roomChannel.close(); } catch (_) {} roomChannel = null; }
+    if (roomChannel) { roomChannel.close(); roomChannel = null; }
     onlineWaiting = false; pendingRemotePlan = null; pendingLocalPlan = null;
     const st = $('onlineStatus'); if (st) st.classList.add('hidden');
   }
@@ -1060,23 +1077,101 @@
     for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
     return out;
   }
-  function openRoomChannel(key) {
+  async function openRoomChannel(key) {
     closeOnlineChannel();
     roomKey = key.trim().toUpperCase();
-    if (!roomKey) return false;
-    roomChannel = new BroadcastChannel('shadow_chase_room_' + roomKey);
-    roomChannel.onmessage = e => handleRoomMessage(e.data);
+    if (!/^[A-Z0-9]{4,24}$/.test(roomKey)) throw new Error('合言葉は英数字4～24文字にしてください');
+    const uid = await onlineIdentity;
+    const roomRef = onlineDb.ref('rooms/' + roomKey);
+    if (onlineRole === 'chaser') {
+      const result = await roomRef.transaction(current => {
+        if (current !== null) return;
+        return { host: uid, guest: '', createdAt: firebase.database.ServerValue.TIMESTAMP, messages: {} };
+      }, undefined, false);
+      if (!result.committed) throw new Error('この合言葉の部屋は既にあります。別の合言葉を使ってください');
+    } else {
+      const existingHost = (await roomRef.child('host').once('value')).val();
+      if (!existingHost || existingHost === uid) throw new Error('参加できる部屋がありません');
+      const result = await roomRef.child('guest').transaction(current => {
+        if (current && current !== uid) return;
+        return uid;
+      }, undefined, false);
+      if (!result.committed) throw new Error('部屋が満員です');
+      const host = (await roomRef.child('host').once('value')).val();
+      if (!host || host === uid) throw new Error('参加できる部屋がありません');
+    }
+    let active = true;
+    let epoch = null;
+    let myCommit = null, otherCommit = null, myReveal = null;
+    const sentReveals = new Set();
+    const myRole = onlineRole;
+    const messageRef = roomRef.child('messages');
+    const sendRaw = async (message) => {
+      if (!active) return;
+      await messageRef.push({ ...message, sender: uid, timestamp: firebase.database.ServerValue.TIMESTAMP });
+    };
+    const hashPlan = async (plan, salt) => {
+      const bytes = new TextEncoder().encode(JSON.stringify(plan) + ':' + salt);
+      const digest = await crypto.subtle.digest('SHA-256', bytes);
+      return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2,'0')).join('');
+    };
+    const maybeReveal = async () => {
+      if (!myCommit || !otherCommit || !myReveal || myCommit.turn !== otherCommit.turn || myCommit.epoch !== otherCommit.epoch) return;
+      const tag = myCommit.epoch + ':' + myCommit.turn;
+      if (sentReveals.has(tag)) return;
+      sentReveals.add(tag);
+      await sendRaw({type:'REVEAL', epoch: myCommit.epoch, turn: myCommit.turn, plan: myReveal.plan, salt: myReveal.salt});
+    };
+    const callback = async snapshot => {
+      const msg = snapshot.val();
+      if (!active || !msg || msg.sender === uid) return;
+      if (msg.type === 'START' || msg.type === 'RESTART') {
+        epoch = msg.epoch;
+        myCommit = otherCommit = myReveal = null;
+        handleRoomMessage(msg);
+      } else if (msg.type === 'JOIN' && myRole === 'chaser') {
+        handleRoomMessage(msg);
+      } else if (msg.type === 'COMMIT' && msg.epoch === epoch) {
+        otherCommit = msg;
+        await maybeReveal();
+      } else if (msg.type === 'REVEAL' && msg.epoch === epoch && otherCommit && msg.turn === otherCommit.turn) {
+        if (await hashPlan(msg.plan, msg.salt) !== otherCommit.hash) { showToast('相手の行動データが一致しません', 5000); return; }
+        handleRoomMessage({type:'PLAN', plan:msg.plan});
+      } else if (msg.type === 'LEAVE') {
+        handleRoomMessage(msg);
+      }
+    };
+    messageRef.on('child_added', callback, err => showToast('通信エラー: ' + err.message, 6000));
+    roomChannel = {
+      async postMessage(msg) {
+        try {
+          if (msg.type === 'START' || msg.type === 'RESTART') {
+            epoch = crypto.randomUUID();
+            myCommit = otherCommit = myReveal = null;
+            await sendRaw({...msg, epoch});
+          } else if (msg.type === 'PLAN') {
+            const salt = crypto.randomUUID();
+            const turn = state.turn;
+            myReveal = {plan: msg.plan, salt};
+            myCommit = {type:'COMMIT', epoch, turn, hash:await hashPlan(msg.plan,salt)};
+            await sendRaw(myCommit);
+            await maybeReveal();
+          } else await sendRaw(msg);
+        } catch(e) { showToast('送信失敗: ' + e.message, 6000); }
+      },
+      close() { active = false; messageRef.off('child_added',callback); }
+    };
     return true;
   }
   function handleRoomMessage(msg) {
     if (!msg || !msg.type) return;
-    if (msg.type === 'JOIN' && onlineRole === 'chaser' && !state) {
+    if (msg.type === 'JOIN' && onlineRole === 'chaser' && !state && roomChannel) {
       // Host starts match and sends initial state config
       const bId = $('onlineBoardSelect').value;
       const mTurns = Number($('onlineTurnSelect').value);
       const board = getBoard(bId);
       const farNodes = board.nodes.map(n => n.id).filter(id => id !== board.chaserStart && id !== board.runnerStart);
-      const firstOrb = forcedFirstOrb !== undefined ? forcedFirstOrb : farNodes[Math.floor(Math.random() * farNodes.length)];
+      const firstOrb = farNodes[Math.floor(Math.random() * farNodes.length)];
       const seed = { bId, mTurns, firstOrb };
       roomChannel.postMessage({ type: 'START', seed });
       startOnlineGame('chaser', seed);
@@ -1146,23 +1241,23 @@
     sfx.unlock(); sfx.click();
     $('roomPassInput').value = randomPassphrase();
   });
-  $('btnCreateRoom').addEventListener('click', () => {
+  $('btnCreateRoom').addEventListener('click', async () => {
     sfx.unlock(); sfx.confirm();
     const key = $('roomPassInput').value.trim().toUpperCase();
     if (!key) { $('roomPassInput').focus(); return; }
     onlineRole = 'chaser';
     state = null;
-    openRoomChannel(key);
+    try { await openRoomChannel(key); } catch(e) { showToast(e.message, 6000); return; }
     $('onlineStatus').classList.remove('hidden');
     $('onlineStatusText').textContent = `合言葉「${key}」で待機中…`;
   });
-  $('btnJoinRoom').addEventListener('click', () => {
+  $('btnJoinRoom').addEventListener('click', async () => {
     sfx.unlock(); sfx.confirm();
     const key = $('roomPassInput').value.trim().toUpperCase();
     if (!key) { $('roomPassInput').focus(); return; }
     onlineRole = 'runner';
     state = null;
-    openRoomChannel(key);
+    try { await openRoomChannel(key); } catch(e) { showToast(e.message, 6000); return; }
     $('onlineStatus').classList.remove('hidden');
     $('onlineStatusText').textContent = `合言葉「${key}」に接続中…`;
     roomChannel.postMessage({ type: 'JOIN' });
