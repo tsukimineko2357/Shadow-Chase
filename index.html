@@ -1243,6 +1243,13 @@ const onlineIdentity=firebase.auth().signInAnonymously().then(r=>r.user.uid);
   function isPlayerChaser() { return state.playerRole === 'chaser'; }
   function myItems() { return isPlayerChaser() ? state.chaserItems : state.runnerItems; }
   function myPos() { return isPlayerChaser() ? state.chaserPos : state.runnerPos; }
+  // Never expose the hidden runner's position through target eligibility.
+  function isRunnerConcealedFromChaser() {
+    return !!state && state.smokeTurns > 0 && state.sonarTurns === 0;
+  }
+  function isSmokeRestrictedChaserItem(id) {
+    return isPlayerChaser() && isRunnerConcealedFromChaser() && ['trap', 'block', 'warp'].includes(id);
+  }
   function selectedItemDef() {
     if (state.selItemIdx === null) return null;
     const id = myItems()[state.selItemIdx];
@@ -1251,6 +1258,7 @@ const onlineIdentity=firebase.auth().signInAnonymously().then(r=>r.user.uid);
   function isPlanReady() {
     if (state.phase !== 'plan') return false;
     const item = selectedItemDef();
+    if (item && isSmokeRestrictedChaserItem(item.id)) return false;
     if (item && item.needsTarget) return state.selTarget !== null;
     return state.selMove !== null;
   }
@@ -1292,6 +1300,13 @@ const onlineIdentity=firebase.auth().signInAnonymously().then(r=>r.user.uid);
     }`;
     $('activeRoleName').textContent = isChaser ? '鬼' : '逃走者';
 
+    const currentlySelected = selectedItemDef();
+    if (currentlySelected && isSmokeRestrictedChaserItem(currentlySelected.id)) {
+      state.selItemIdx = null;
+      state.selTarget = null;
+      state.selMove = null;
+      state.selPath = [];
+    }
     const itemBar = $('itemBar');
     itemBar.innerHTML = '';
     const items = myItems();
@@ -1300,13 +1315,14 @@ const onlineIdentity=firebase.auth().signInAnonymously().then(r=>r.user.uid);
       const active = state.selItemIdx === idx;
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.disabled = state.phase !== 'plan';
+      btn.disabled = state.phase !== 'plan' || isSmokeRestrictedChaserItem(id);
+      if (isSmokeRestrictedChaserItem(id)) btn.title = '煙玉で相手が隠れている間は使用できません';
       btn.className = `item-btn px-3 py-1.5 rounded-xl border text-left shrink-0 flex items-center gap-1.5 disabled:opacity-50 ${
         active ? 'active text-amber-100' : 'border-slate-700 bg-slate-800/80 text-slate-200 hover:bg-slate-700/80'
       }`;
       btn.innerHTML = `${iconSvg(def.iconKey, 'w-7 h-7')}<span class="text-[11px] font-bold">${def.name}</span>`;
       btn.addEventListener('click', () => {
-        if (state.phase !== 'plan') return;
+        if (state.phase !== 'plan' || isSmokeRestrictedChaserItem(id)) return;
         sfx.unlock(); sfx.click();
         if (state.selItemIdx === idx) {
           state.selItemIdx = null; state.selTarget = null;
@@ -1758,7 +1774,7 @@ const onlineIdentity=firebase.auth().signInAnonymously().then(r=>r.user.uid);
     const curPos = myPos();
     const item = selectedItemDef();
 
-    if (item && item.needsTarget && state.selTarget === null) {
+    if (item && item.needsTarget && !isSmokeRestrictedChaserItem(item.id) && state.selTarget === null) {
       const valid = item.targetType === 'warp' ? (isChaser ? getWarpTargets(state.chaserPos, state.runnerPos) : getWarpTargets(state.runnerPos, state.chaserPos)) : (item.targetType === 'decoy' ? getDecoyTargets(state.runnerPos) : getEmptyTargetNodes());
       if (valid.has(nid)) {
         sfx.select(); state.selTarget = nid;
@@ -2227,7 +2243,7 @@ const onlineIdentity=firebase.auth().signInAnonymously().then(r=>r.user.uid);
         reachable = getReachableNodes(curPos, 1);
       }
     }
-    const targetable = (planning && item && item.needsTarget && state.selTarget === null)
+    const targetable = (planning && item && item.needsTarget && !isSmokeRestrictedChaserItem(item.id) && state.selTarget === null)
       ? (item.targetType === 'warp' ? (isPlayerChaser() ? getWarpTargets(state.chaserPos, state.runnerPos) : getWarpTargets(state.runnerPos, state.chaserPos)) : (item.targetType === 'decoy' ? getDecoyTargets(state.runnerPos) : getEmptyTargetNodes()))
       : new Set();
 
